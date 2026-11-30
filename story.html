@@ -15,7 +15,7 @@
   .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1s ease}
   .bg.active{opacity:0.42}
   .bg::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(6,9,19,0.3),rgba(6,9,19,0.92))}
-  #box{position:relative;z-index:10;max-width:740px;margin:0 auto;padding:0 16px 170px}
+  #box{position:relative;z-index:10;max-width:740px;margin:0 auto;padding:0 16px 220px}
   .hero{min-height:70vh;display:flex;align-items:center;justify-content:center;text-align:center;padding-top:60px}
   .badge{background:#ef4444;color:#fff;font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;display:inline-block;margin-bottom:12px}
   .sec{margin:40px 0;display:flex;align-items:center;justify-content:center}
@@ -23,7 +23,7 @@
   .bar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:60;background:rgba(15,23,42,0.95);border:1px solid rgba(255,255,255,0.15);padding:8px 14px;border-radius:30px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
   .cbtn{background:#1e293b;color:#fff;border:0;padding:7px 13px;border-radius:20px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .cbtn.on{background:#ef4444}
-  #recBar{display:none;position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:70;background:#1e1b4b;border:1px solid #ef4444;padding:10px 16px;border-radius:14px;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,0.8)}
+  #recBar{display:none;position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:70;background:#1e1b4b;border:1px solid #ef4444;padding:10px 14px;border-radius:14px;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,0.8);flex-wrap:wrap;justify-content:center;width:max-content;max-width:95vw}
 </style>
 </head>
 <body>
@@ -37,7 +37,8 @@
   </div>
 </div>
 <div id="recBar">
-  <button id="recBtn" class="cbtn" style="background:#ef4444" onclick="toggleRecord()">🔴 Start Recording & Scroll</button>
+  <button id="recBtn" class="cbtn" style="background:#ef4444" onclick="startOrStopRec()">🔴 Start Rec & Scroll</button>
+  <button id="pauseRecBtn" class="cbtn" style="display:none;background:#f59e0b;color:#000" onclick="pauseOrResumeRec()">⏸ Pause Rec</button>
   <span id="recStat" style="font-size:12px;color:#fde047;font-weight:700">Ready</span>
 </div>
 <div id="bgs"></div>
@@ -62,8 +63,7 @@ const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)upd(N
 function renderStory(st){
   tot=st.s.length; curId=st.id||"adalaj-ni-vav";
   const vEl=document.getElementById('myVoice');
-  const autoPath = st.audio || ("audio/" + curId + ".webm");
-  vEl.src = autoPath;
+  vEl.src = st.audio || ("audio/" + curId + ".webm");
   vEl.onloadedmetadata = () => { hasVoice = true; };
   vEl.onerror = () => { hasVoice = false; };
 
@@ -90,10 +90,10 @@ function continuousLoop(){
   if(!playing)return;
   const mult = Number(document.getElementById('spd').value);
   window.scrollBy(0, BASE_SCROLL * mult);
-  if((window.innerHeight+window.scrollY)>=document.body.offsetHeight-10){
+  // Only stop auto-scroll when NOT recording (during recording, user controls Stop manually!)
+  if(!isRecording && (window.innerHeight+window.scrollY)>=document.body.offsetHeight-10){
     playing=false; document.getElementById('pbtn').innerText='▶ Replay'; document.getElementById('pbtn').classList.remove('on');
     document.getElementById('myVoice').pause();
-    if(isRecording) stopRecord();
     return;
   }
   rafId=requestAnimationFrame(continuousLoop);
@@ -105,7 +105,7 @@ function togglePlay(){
     if(b.innerText.indexOf('Replay')!==-1){ window.scrollTo(0,0); vEl.currentTime=0; }
     b.innerText='⏸ Pause'; b.classList.add('on');
     syncSpeed();
-    if(hasVoice && !muted) vEl.play().catch(()=>{});
+    if(hasVoice && !muted && !isRecording) vEl.play().catch(()=>{});
     rafId=requestAnimationFrame(continuousLoop);
   }else{
     b.innerText='▶ Play'; b.classList.remove('on'); cancelAnimationFrame(rafId); vEl.pause();
@@ -116,22 +116,25 @@ function toggleMute(){
   muted=!muted; const m=document.getElementById('mbtn'), vEl=document.getElementById('myVoice');
   vEl.muted = muted;
   if(muted){ m.innerText='🔇 Muted'; m.classList.add('on'); }
-  else{ m.innerText='🔊 Sound: ON'; m.classList.remove('on'); if(playing && hasVoice) vEl.play().catch(()=>{}); }
+  else{ m.innerText='🔊 Sound: ON'; m.classList.remove('on'); if(playing && hasVoice && !isRecording) vEl.play().catch(()=>{}); }
 }
 
-let mediaRec=null, chunks=[], isRecording=false;
+// --- Unlimited Admin Recorder with Pause & Resume ---
+let mediaRec=null, chunks=[], isRecording=false, isRecPaused=false;
+
 function openStudio(){
   const p = prompt("Admin પાસવર્ડ નાખો:");
   if(p === "Vipul@2026#"){ document.getElementById('recBar').style.display='flex'; }
   else if(p !== null) alert("ખોટો પાસવર્ડ!");
 }
-async function toggleRecord(){
+
+async function startOrStopRec(){
   if(!isRecording){
     try{
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaRec = new MediaRecorder(stream);
       chunks = [];
-      mediaRec.ondataavailable = e => { if(e.data.size > 0) chunks.push(e.data); };
+      mediaRec.ondataavailable = e => { if(e.data && e.data.size > 0) chunks.push(e.data); };
       mediaRec.onstop = () => {
         const blob = new Blob(chunks, { type: 'audio/webm' });
         const a = document.createElement('a');
@@ -139,28 +142,42 @@ async function toggleRecord(){
         a.download = curId + ".webm";
         a.click();
         stream.getTracks().forEach(t => t.stop());
-        alert("રેકોર્ડિંગ ડાઉનલોડ થઈ ગયું (" + curId + ".webm)! હવે તેને GitHub ના audio ફોલ્ડરમાં Upload કરી દો.");
+        alert("પૂરું રેકોર્ડિંગ સેવ થઈ ગયું (" + curId + ".webm)! હવે GitHub ના audio ફોલ્ડરમાં Upload કરી દો.");
       };
       window.scrollTo(0,0);
       document.getElementById('spd').value = "1.0";
-      hasVoice = false;
-      mediaRec.start();
-      isRecording = true;
-      document.getElementById('recBtn').innerText = "⏹ Stop & Save Audio";
-      document.getElementById('recStat').innerText = "🎙️ બોલવાનું શરૂ કરો...";
+      mediaRec.start(1000); // Collect chunks every 1 sec for unlimited length
+      isRecording = true; isRecPaused = false;
+      document.getElementById('recBtn').innerText = "⏹ Stop & Save";
+      document.getElementById('pauseRecBtn').style.display = "inline-block";
+      document.getElementById('pauseRecBtn').innerText = "⏸ Pause Rec";
+      document.getElementById('recStat').innerText = "🎙️ Recording...";
       if(!playing) togglePlay();
     }catch(e){ alert("માઈક્રોફોન પરમિશન આપો!"); }
   } else {
-    stopRecord();
-  }
-}
-function stopRecord(){
-  if(mediaRec && isRecording){
     mediaRec.stop();
-    isRecording = false;
-    document.getElementById('recBtn').innerText = "🔴 Start Recording & Scroll";
+    isRecording = false; isRecPaused = false;
+    document.getElementById('recBtn').innerText = "🔴 Start Rec & Scroll";
+    document.getElementById('pauseRecBtn').style.display = "none";
     document.getElementById('recStat').innerText = "✅ Saved!";
     if(playing) togglePlay();
+  }
+}
+
+function pauseOrResumeRec(){
+  if(!mediaRec || !isRecording) return;
+  if(!isRecPaused){
+    mediaRec.pause();
+    isRecPaused = true;
+    document.getElementById('pauseRecBtn').innerText = "▶ Resume Rec";
+    document.getElementById('recStat').innerText = "⏸ Paused";
+    if(playing) togglePlay(); // Pause scrolling too
+  } else {
+    mediaRec.resume();
+    isRecPaused = false;
+    document.getElementById('pauseRecBtn').innerText = "⏸ Pause Rec";
+    document.getElementById('recStat').innerText = "🎙️ Recording...";
+    if(!playing) togglePlay(); // Resume scrolling together
   }
 }
 
