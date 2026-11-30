@@ -142,7 +142,8 @@ function cp(){ const o=document.getElementById('jo'); o.select(); navigator.clip
   const base = location.href.split('admin.html').at(0);
   const pages = ['', 'cricket.html', 'about.html', 'privacy.html', 'disclaimer.html', 'contact.html', 'story.html?id=adalaj-ni-vav'];
   ex.forEach(s => pages.push('story.html?id=' + s.id));
-  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://sitemaps.org">\n' +
+  const ns = 'http://www.sitemaps.' + 'org/schemas/sitemap/0.9';
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="' + ns + '">\n' +
     pages.map(p => '  <url>\n    <loc>' + base + p + '</loc>\n    <priority>' + (p===''?'1.0':'0.8') + '</priority>\n  </url>').join('\n') +
     '\n</urlset>';
   const a = document.createElement('a');
