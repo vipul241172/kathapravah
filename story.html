@@ -83,6 +83,9 @@ function renderStory(st){
   const vEl=document.getElementById('myVoice');
   vEl.src=st.audio||("audio/"+curId+".wav");
   vEl.onloadedmetadata=()=>{hasVoice=true;};
+ vEl.src=st.audio||("audio/"+curId+".wav");
+vEl.load();
+vEl.onloadedmetadata=()=>{hasVoice=true;};
   vEl.onerror=()=>{if(vEl.src.indexOf('.wav')!==-1)vEl.src="audio/"+curId+".webm";else hasVoice=false;};
   document.getElementById('bgs').innerHTML=st.s.map((x,i)=>'<div id="b'+i+'" class="bg '+(i===0?'active':'')+'" style="background-color:'+(x.c||'#1e1b4b')+';background-image:url(\''+x.i+'\')"></div>').join('');
   document.getElementById('box').innerHTML='<div class="hero"><div><span class="badge">'+st.cat+'</span><h2 style="font-size:24px;margin-bottom:8px">'+st.title+'</h2><p style="font-size:12px;color:#fde047;margin-bottom:8px;font-weight:700">📅 '+(st.pubDate||'')+'</p><p style="color:#94a3b8;font-size:13px">નીચે સ્ક્રોલ કરો અથવા Play દબાવો ↓</p></div></div>'+st.s.map((x,i)=>'<div class="sec" id="sec-'+i+'" data-i="'+i+'"><div class="card" id="card-'+i+'">'+x.t+'</div></div>').join('');
@@ -130,7 +133,7 @@ function togglePlay(){
   if(playing){
     if(b.innerText.indexOf('Replay')!==-1){window.scrollTo(0,0);vEl.currentTime=0;}
     b.innerText='⏸ Pause'; b.classList.add('on'); syncSpeed(); lastTick=0;
-    if(hasVoice&&!muted&&!isRecording) vEl.play().catch(()=>{});
+    if(!muted && !isRecording) vEl.play().then(()=>{ hasVoice=true; }).catch(()=>{});
     rafId=requestAnimationFrame(continuousLoop);
   }else{
     b.innerText='▶ Play'; b.classList.remove('on'); cancelAnimationFrame(rafId); vEl.pause();
