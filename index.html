@@ -8,7 +8,20 @@
 <meta name="description" content="ગુજરાતીમાં ઇન્ટરેક્ટિવ સ્ક્રોલ-સ્ટોરીઝ, ઇતિહાસ, રહસ્યમય વાર્તાઓ, સમાચાર અને ટેકનોલોજી.">
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
- .audio-tab{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000 !important;border:1px solid #fde047 !important;box-shadow:0 0 14px rgba(245,158,11,0.55);display:inline-flex;align-items:center;gap:5px}
+ .audio-tab{
+  background:linear-gradient(135deg,#7c3aed,#ec4899,#f59e0b) !important;
+  color:#fff !important;
+  border:2px solid #fde047 !important;
+  box-shadow:0 0 18px rgba(236,72,153,0.75);
+  animation:audioGlow 1.6s infinite alternate;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+@keyframes audioGlow{
+  0%{transform:scale(1);box-shadow:0 0 14px rgba(124,58,237,0.75)}
+  100%{transform:scale(1.06);box-shadow:0 0 24px rgba(236,72,153,0.95)}
+}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Noto Sans Gujarati',sans-serif;background:#060913;color:#fff;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;position:relative}
   .orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:0.25;z-index:0;pointer-events:none}
@@ -72,7 +85,7 @@
     <button class="cbtn" onclick="flt('horror',this)">👻 રહસ્યમય વાર્તાઓ</button>
     <button class="cbtn" onclick="flt('history',this)">🏛️ ઇતિહાસ</button>
     <button class="cbtn" onclick="flt('tech',this)">🚀 ટેકનોલોજી</button>
-    <a href="audio.html" class="cbtn audio-tab">🎧 Audio Stories</a>
+    <a href="audio.html" class="cbtn audio-tab">🎧 Audio Stories <span style="background:#10b981;color:#fff;font-size:10px;padding:2px 6px;border-radius:10px">LISTEN</span></a>
   </div>
 </section>
 
