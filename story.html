@@ -32,7 +32,6 @@
 <div id="pg"></div>
 <div class="top">
   <a href="index.html">← હોમ</a>
-  <span id="cnt" style="font-size:12px;color:#94a3b8;font-weight:700">1 / 1</span>
   <div style="display:flex;gap:6px">
     <button onclick="openStudio()" title="Admin Studio Recorder">🎙️</button>
     <a href="javascript:void(0)" onclick="doShare()" style="background:#10b981">📲 Share</a>
@@ -97,8 +96,7 @@ function upd(i){
   idx=i;
   document.querySelectorAll('.bg').forEach((b,k)=>b.classList.toggle('active',k===i));
   document.getElementById('pg').style.width=(((i+1)/tot)*100)+'%';
-  document.getElementById('cnt').innerText=(i+1)+' / '+tot;
-}
+  }
 
 function syncSpeed(){
   const vEl=document.getElementById('myVoice');
