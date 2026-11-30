@@ -89,20 +89,34 @@ function syncSpeed(){
   const vEl = document.getElementById('myVoice');
   if(vEl) vEl.playbackRate = mult;
 }
-
 function continuousLoop(){
-  if(!playing)return;
-  const mult = Number(document.getElementById('spd').value);
-  window.scrollBy(0, BASE_SCROLL * mult);
-  // Only stop auto-scroll when NOT recording (during recording, user controls Stop manually!)
-  if(!isRecording && (window.innerHeight+window.scrollY)>=document.body.offsetHeight-10){
-    playing=false; document.getElementById('pbtn').innerText='▶ Replay'; document.getElementById('pbtn').classList.remove('on');
-    document.getElementById('myVoice').pause();
-    return;
-  }
-  rafId=requestAnimationFrame(continuousLoop);
-}
+  if(!playing) return;
+  const vEl = document.getElementById('myVoice');
+  const maxScroll = document.body.offsetHeight - window.innerHeight;
 
+  // જો સ્ટોરીમાં તમારો Voice-Over ઓડિયો હોય, તો સ્ક્રોલિંગ સીધું ઓડિયોના સમય સાથે લોક (Sync) થઈ જશે!
+  if(hasVoice && vEl && vEl.duration > 0 && !isRecording){
+    const progress = vEl.currentTime / vEl.duration;
+    window.scrollTo(0, maxScroll * progress);
+    if(vEl.ended || progress >= 0.995){
+      playing = false;
+      document.getElementById('pbtn').innerText = '▶ Replay';
+      document.getElementById('pbtn').classList.remove('on');
+      return;
+    }
+  } else {
+    // ઓડિયો વગરની સ્ટોરી અથવા રેકોર્ડિંગ સમયે 60fps ફિક્સ સ્પીડ (120Hz મોબાઈલમાં પણ ઝડપી નહીં થાય)
+    const mult = Number(document.getElementById('spd').value);
+    window.scrollBy(0, 1.15 * mult);
+    if(!isRecording && window.scrollY >= maxScroll - 5){
+      playing = false;
+      document.getElementById('pbtn').innerText = '▶ Replay';
+      document.getElementById('pbtn').classList.remove('on');
+      return;
+    }
+  }
+  rafId = requestAnimationFrame(continuousLoop);
+}
 function togglePlay(){
   playing=!playing; const b=document.getElementById('pbtn'), vEl=document.getElementById('myVoice');
   if(playing){
