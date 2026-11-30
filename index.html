@@ -109,7 +109,7 @@ function render(list){
   const g = document.getElementById('grid');
   if(!list.length){ g.innerHTML = '<p style="color:#94a3b8;text-align:center;grid-column:1/-1;padding:40px">આ કેટેગરીમાં હજુ કોઈ વાર્તા નથી.</p>'; return; }
   g.innerHTML = list.map(function(s){
-    return '<article class="card"><a href="story.html?id=' + s.id + '" class="card-link"><div class="thumb">' + (s.image ? '<img src="' + s.image + '" onerror="this.style.display=\'none\'">' : '') + '<span class="badge">' + s.categoryName + '</span></div><div class="body"><div><h2>' + s.title + '</h2><p>' + s.desc + '</p></div><div class="foot"><span style="font-size:11px;color:#94a3b8">📅 ' + fmtDate(s) + ' '</span><span class="read-btn">વાંચો →</span></div></div></a></article>';
+    return '<article class="card"><a href="story.html?id=' + s.id + '" class="card-link"><div class="thumb">' + (s.image ? '<img src="' + s.image + '" onerror="this.style.display=\'none\'">' : '') + '<span class="badge">' + s.categoryName + '</span></div><div class="body"><div><h2>' + s.title + '</h2><p>' + s.desc + '</p></div><div class="foot"><span style="font-size:11px;color:#94a3b8">📅 ' + fmtDate(s) + '</span><span class="read-btn">વાંચો →</span></div></div></a></article>';
   }).join('');
 }
 
