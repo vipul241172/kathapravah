@@ -96,7 +96,8 @@ fetch("stories.json?t=" + Date.now()).then(function(r){ return r.json(); }).then
   const list = all.filter(function(x){ return x.category === 'cricket'; });
   if(!list.length){ box.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:20px">હજુ કોઈ ક્રિકેટ ન્યૂઝ સ્ટોરી નથી.</p>'; return; }
   box.innerHTML = list.map(function(s){
-    return '<a href="story.html?id=' + s.id + '" class="c-story"><div class="c-thumb"><img src="' + (s.image||'Adalaj.jpg') + '" onerror="this.src=\'Adalaj.jpg\'"><div class="p-icon">▶</div></div><div class="c-info"><h3>' + s.title + '</h3><p>' + (s.desc||'') + '</p><span class="c-meta">📅 ' + fmtDate(s) + ' • ⏱ ' + (s.readTime||'3 મિનિટ') + '</span></div></a>';
+    return '<a href="story.html?id=' + s.id + '" class="c-story"><div class="c-thumb"><img src="' + (s.image||'Adalaj.jpg') + '" onerror="this.src=\'Adalaj.jpg\'"><div class="p-icon">▶</div></div><div class="c-info"><h3>' + s.title + '</h3><p>' + (s.desc||'') + '</p><span class="c-meta">📅 ' + fmtDate(s) + '
+</span></div></a>';
   }).join('');
 }).catch(function(){});
 
