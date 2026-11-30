@@ -10,7 +10,7 @@
   body{font-family:'Noto Sans Gujarati',sans-serif;background:#090d16;color:#fff;padding-bottom:50px}
   #login{position:fixed;inset:0;background:#090d16;display:flex;align-items:center;justify-content:center;z-index:99}
   .lbox{background:#111827;border:1px solid #1f2937;padding:28px;border-radius:16px;width:340px;text-align:center}
-  header{background:#111827;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937}
+  header{background:#111827;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937;flex-wrap:wrap;gap:8px}
   .wrap{max-width:850px;margin:24px auto;padding:0 16px}
   .card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:20px;margin-bottom:24px}
   label{display:block;font-size:13px;color:#94a3b8;margin:10px 0 5px}
@@ -35,8 +35,9 @@
 
 <header>
   <b style="color:#ef4444;font-size:20px">⏳ સમયચક્ર Admin</b>
-  <div style="display:flex;gap:8px">
-    <a href="https://github.com" target="_blank" class="btn dark" style="color:#38bdf8">📤 images ફોલ્ડરમાં ફોટો Upload કરો</a>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a href="https://github.com" target="_blank" class="btn dark" style="color:#38bdf8">📤 Image Upload</a>
+    <a href="https://github.com" target="_blank" class="btn dark" style="color:#fde047">🎙️ Audio Upload</a>
     <a href="index.html" class="btn dark">🌐 વેબસાઈટ જુઓ</a>
   </div>
 </header>
@@ -49,11 +50,11 @@
     </div>
     <label>કેટેગરી</label>
     <select id="cat">
-     <option value="cricket|ક્રિકેટ સમાચાર">🏏 ક્રિકેટ સમાચાર</option>
-      <option value="news|સમાચાર">સમાચાર</option>
-      <option value="horror|રહસ્યમય વાર્તાઓ">રહસ્યમય વાર્તાઓ</option>
-      <option value="history|ઇતિહાસ">ઇતિહાસ</option>
-      <option value="tech|ટેકનોલોજી">ટેકનોલોજી</option>
+      <option value="cricket|ક્રિકેટ સમાચાર">🏏 ક્રિકેટ સમાચાર</option>
+      <option value="news|સમાચાર">📰 સમાચાર</option>
+      <option value="horror|રહસ્યમય વાર્તાઓ">👻 રહસ્યમય વાર્તાઓ</option>
+      <option value="history|ઇતિહાસ">🏛️ ઇતિહાસ</option>
+      <option value="tech|ટેકનોલોજી">🚀 ટેકનોલોજી</option>
     </select>
     
     <label>વાર્તાનું શીર્ષક</label>
@@ -62,11 +63,14 @@
     <label>ટૂંકું વર્ણન</label>
     <input type="text" id="dsc" placeholder="હોમપેજ માટે ૨ લાઈન...">
 
-    <label style="color:#38bdf8;font-weight:700">🖼️ ફોટોનું નામ લખો (જે તમે images ફોલ્ડરમાં Upload કર્યો છે)</label>
-    <div class="row" style="background:#0f172a;padding:12px;border-radius:10px;border:1px solid #334155">
-      <input type="text" id="mainImg" placeholder="દા.ત. images/story1.jpg" oninput="document.getElementById('mainPrev').src=this.value">
+    <label style="color:#38bdf8;font-weight:700">🖼️ ફોટોનું નામ લખો (images ફોલ્ડરમાંથી)</label>
+    <div class="row" style="background:#0f172a;padding:10px;border-radius:10px;border:1px solid #334155">
+      <input type="text" id="mainImg" placeholder="દા.ત. images/22.JPG" oninput="document.getElementById('mainPrev').src=this.value">
       <img id="mainPrev" class="prev" src="">
     </div>
+
+    <label style="color:#fde047;font-weight:700">🎙️ તમારો Voice-Over ઓડિયો પાથ (વૈકલ્પિક - audio ફોલ્ડરમાંથી)</label>
+    <input type="text" id="mainAud" placeholder="દા.ત. audio/story1.mp3 (ખાલી રાખશો તો ઓટો વોઈસ ચાલશે)">
 
     <div id="steps"></div>
     
@@ -78,8 +82,7 @@
   </div>
 
   <div class="card" id="ob" style="display:none;border-color:#10b981">
-    <h3 style="color:#10b981">✅ કોડ કોપી થઈ ગયો છે! (ફક્ત <span id="kbSize"></span> KB)</h3>
-    <p style="font-size:13px;color:#cbd5e1;margin-top:6px">નીચેનું લાલ બટન દબાવીને <code>stories.json</code> માં પેસ્ટ કરી દો:</p>
+    <h3 style="color:#10b981">✅ કોડ કોપી થઈ ગયો છે! (<span id="kbSize"></span> KB)</h3>
     <textarea id="jo" rows="3" readonly style="font-size:12px;color:#38bdf8;margin-top:8px"></textarea><br><br>
     <button type="button" class="btn dark" onclick="cp()">📋 ફરી Copy કરો</button>
     <a href="https://github.com" target="_blank" class="btn red">🔗 GitHub પર stories.json ખોલો →</a>
@@ -92,93 +95,49 @@
 </div>
 
 <script>
-function chk(){
-  if(document.getElementById('pw').value.trim()==='Vipul@2026#'){
-    document.getElementById('login').style.display='none';
-  } else alert('ખોટો પાસવર્ડ!');
-}
-
+function chk(){ if(document.getElementById('pw').value.trim()==='Vipul@2026#') document.getElementById('login').style.display='none'; else alert('ખોટો પાસવર્ડ!'); }
 let n=0, ei=-1, ex=new Array();
-
 function add(c, pt){
   for(let k=0; k<(c||1); k++){
-    n++;
-    const d=document.createElement('div');
-    d.className='step';
+    n++; const d=document.createElement('div'); d.className='step';
     d.innerHTML='<div style="display:flex;justify-content:space-between"><b style="color:#f87171;font-size:13px">પેરેગ્રાફ #'+n+'</b><button type="button" onclick="this.parentElement.parentElement.remove()" style="color:#f87171;background:none;border:0;cursor:pointer">કાઢો</button></div><textarea rows="2" class="txt" placeholder="ગુજરાતી લખાણ..." style="margin-top:6px">'+(pt||'')+'</textarea>';
     document.getElementById('steps').appendChild(d);
   }
 }
-
 fetch("stories.json?t="+Date.now()).then(r=>r.json()).then(a=>{ if(Array.isArray(a)) ex=a; show(); }).catch(()=>show());
-
 function show(){
   const b=document.getElementById('list');
   if(!ex.length){ b.innerHTML='<p style="color:#64748b;font-size:13px">હજુ કોઈ સ્ટોરી નથી.</p>'; return; }
-  b.innerHTML=ex.map((x,i)=>'<div class="item"><div><b>'+x.title+'</b><br><small style="color:#94a3b8">'+x.categoryName+'</small></div><div style="display:flex;gap:6px"><a href="story.html?id='+x.id+'" class="btn dark">જુઓ</a><button type="button" onclick="ed('+i+')" class="btn dark" style="color:#38bdf8">✏️ Edit</button><button type="button" onclick="dl('+i+')" class="btn dark" style="color:#f87171">ડિલીટ</button></div></div>').join('');
+  b.innerHTML=ex.map((x,i)=>'<div class="item"><div><b>'+x.title+'</b><br><small style="color:#94a3b8">'+x.categoryName+(x.audio?' • 🎙️ Own Voice':'')+'</small></div><div style="display:flex;gap:6px"><a href="story.html?id='+x.id+'" class="btn dark">જુઓ</a><button type="button" onclick="ed('+i+')" class="btn dark" style="color:#38bdf8">✏️ Edit</button><button type="button" onclick="dl('+i+')" class="btn dark" style="color:#f87171">ડિલીટ</button></div></div>').join('');
 }
-
 function ed(i){
-  const st=ex.at(i); if(!st)return;
-  ei=i;
-  document.getElementById('fh').innerText='✏️ સ્ટોરી એડિટ કરો';
-  document.getElementById('ceb').style.display='inline-block';
-  document.getElementById('pb').innerText='💾 ફેરફાર સેવ કરો (Copy & Save)';
-  document.getElementById('cat').value=st.category+'|'+st.categoryName;
-  document.getElementById('ttl').value=st.title;
-  document.getElementById('dsc').value=st.desc||'';
-  document.getElementById('mainImg').value=st.image||'';
-  document.getElementById('mainPrev').src=st.image||'';
-  document.getElementById('steps').innerHTML=''; n=0;
-  if(st.s&&st.s.length) st.s.forEach(x=>add(1,x.t)); else add(2);
+  const st=ex.at(i); if(!st)return; ei=i;
+  document.getElementById('fh').innerText='✏️ સ્ટોરી એડિટ કરો'; document.getElementById('ceb').style.display='inline-block'; document.getElementById('pb').innerText='💾 ફેરફાર સેવ કરો';
+  document.getElementById('cat').value=st.category+'|'+st.categoryName; document.getElementById('ttl').value=st.title; document.getElementById('dsc').value=st.desc||'';
+  document.getElementById('mainImg').value=st.image||''; document.getElementById('mainPrev').src=st.image||''; document.getElementById('mainAud').value=st.audio||'';
+  document.getElementById('steps').innerHTML=''; n=0; if(st.s&&st.s.length) st.s.forEach(x=>add(1,x.t)); else add(2);
   window.scrollTo({top:0,behavior:'smooth'});
 }
-
 function rst(){
-  ei=-1;
-  document.getElementById('fh').innerText='✍️ નવી સ્ટોરી બનાવો';
-  document.getElementById('ceb').style.display='none';
-  document.getElementById('pb').innerText='🚀 સ્ટોરી તૈયાર કરો (Copy & Save)';
-  document.getElementById('ttl').value=''; document.getElementById('dsc').value='';
-  document.getElementById('mainImg').value=''; document.getElementById('mainPrev').src='';
+  ei=-1; document.getElementById('fh').innerText='✍️ નવી સ્ટોરી બનાવો'; document.getElementById('ceb').style.display='none'; document.getElementById('pb').innerText='🚀 સ્ટોરી તૈયાર કરો (Copy & Save)';
+  document.getElementById('ttl').value=''; document.getElementById('dsc').value=''; document.getElementById('mainImg').value=''; document.getElementById('mainPrev').src=''; document.getElementById('mainAud').value='';
   document.getElementById('steps').innerHTML=''; n=0; add(2);
 }
-
 function gen(){
   const p=document.getElementById('cat').value.split('|'), t=document.getElementById('ttl').value.trim(), d=document.getElementById('dsc').value.trim();
-  const singleImg = document.getElementById('mainImg').value.trim() || 'Adalaj.jpg';
+  const singleImg=document.getElementById('mainImg').value.trim()||'Adalaj.jpg', audPath=document.getElementById('mainAud').value.trim();
   if(!t)return alert('શીર્ષક લખો!');
-  const s=new Array();
-  document.querySelectorAll('.step').forEach(el=>{
-    const tx=el.querySelector('.txt').value.trim();
-    if(tx) s.push({t:tx, i:singleImg, c:'#1e1b4b'});
-  });
+  const s=new Array(); document.querySelectorAll('.step').forEach(el=>{ const tx=el.querySelector('.txt').value.trim(); if(tx) s.push({t:tx, i:singleImg, c:'#1e1b4b'}); });
   if(!s.length)return alert('ઓછામાં ઓછો ૧ પેરેગ્રાફ લખો!');
   const upArr=ex.slice();
-  const obj={id:ei>=0?ex.at(ei).id:('st-'+Date.now()),category:p.at(0),categoryName:p.at(1),title:t,desc:d||s.at(0).t.slice(0,80),image:singleImg,readTime:Math.max(2,Math.ceil(s.length/2))+' મિનિટ',s:s};
+  const obj={id:ei>=0?ex.at(ei).id:('st-'+Date.now()),category:p.at(0),categoryName:p.at(1),title:t,desc:d||s.at(0).t.slice(0,80),image:singleImg,audio:audPath,readTime:Math.max(2,Math.ceil(s.length/2))+' મિનિટ',s:s};
   if(ei>=0) upArr.splice(ei,1,obj); else upArr.unshift(obj);
-  out(upArr);
+  const js=JSON.stringify(upArr), o=document.getElementById('jo'); o.value=js;
+  document.getElementById('kbSize').innerText=Math.round(js.length/1024); document.getElementById('ob').style.display='block';
+  o.select(); navigator.clipboard.writeText(js).catch(()=>{}); document.getElementById('ob').scrollIntoView({behavior:'smooth'});
 }
-
-function dl(i){
-  if(!confirm('આ સ્ટોરી ડિલીટ કરવા નવો કોડ બનશે. આગળ વધવું છે?'))return;
-  const upArr=ex.slice(); upArr.splice(i,1); out(upArr);
-}
-
-function out(arr){
-  const js=JSON.stringify(arr), o=document.getElementById('jo');
-  o.value=js;
-  document.getElementById('kbSize').innerText = Math.round(js.length / 1024);
-  document.getElementById('ob').style.display='block';
-  o.select(); navigator.clipboard.writeText(js).catch(()=>{});
-  document.getElementById('ob').scrollIntoView({behavior:'smooth'});
-}
-
-function cp(){
-  const o=document.getElementById('jo'); o.select(); navigator.clipboard.writeText(o.value);
-  alert('કોડ Copy થઈ ગયો છે! હવે GitHub પર stories.json માં પેસ્ટ કરો.');
-}
-
+function dl(i){ if(!confirm('આ સ્ટોરી ડિલીટ કરવા નવો કોડ બનશે. આગળ વધવું છે?'))return; const upArr=ex.slice(); upArr.splice(i,1); const js=JSON.stringify(upArr); document.getElementById('jo').value=js; document.getElementById('ob').style.display='block'; }
+function cp(){ const o=document.getElementById('jo'); o.select(); navigator.clipboard.writeText(o.value); alert('કોડ Copy થઈ ગયો છે!'); }
 add(2);
 </script>
 </body>
