@@ -104,28 +104,24 @@ function syncSpeed(){
 }
 
 function continuousLoop(now){
-  if(!playing)return;
-  if(!lastTick) lastTick=now;
-  const dt=Math.min(now-lastTick,50); lastTick=now;
-  const vEl=document.getElementById('myVoice');
-  const maxScroll=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+  if(!playing) return;
+  if(!lastTick) lastTick = now;
+  const dt = Math.min(now - lastTick, 50); lastTick = now;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const mult = Number(document.getElementById('spd').value);
 
-  if(hasVoice&&vEl&&Number.isFinite(vEl.duration)&&vEl.duration>0&&!isRecording){
-    const progress=vEl.currentTime/vEl.duration;
-    window.scrollTo(0,maxScroll*progress);
-    if(vEl.ended||progress>=0.995){
-      playing=false; document.getElementById('pbtn').innerText='▶ Replay'; document.getElementById('pbtn').classList.remove('on'); return;
-    }
-  }else{
-    const mult=Number(document.getElementById('spd').value);
-    window.scrollBy(0,(68*(dt/1000))*mult);
-    if(!isRecording&&window.scrollY>=maxScroll-5){
-      playing=false; document.getElementById('pbtn').innerText='▶ Replay'; document.getElementById('pbtn').classList.remove('on'); return;
-    }
+  // રેકોર્ડિંગ અને પ્લેબેક બંને સમયે એકસરખી ફિક્સ સ્પીડ (68px/sec * mult)
+  window.scrollBy(0, (68 * (dt / 1000)) * mult);
+
+  if(!isRecording && window.scrollY >= maxScroll - 5){
+    playing = false;
+    document.getElementById('pbtn').innerText = '▶ Replay';
+    document.getElementById('pbtn').classList.remove('on');
+    document.getElementById('myVoice').pause();
+    return;
   }
-  rafId=requestAnimationFrame(continuousLoop);
+  rafId = requestAnimationFrame(continuousLoop);
 }
-
 function togglePlay(){
   playing=!playing; const b=document.getElementById('pbtn'),vEl=document.getElementById('myVoice');
   if(playing){
