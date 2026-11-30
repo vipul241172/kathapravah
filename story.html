@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" id="metaDesc" content="ગુજરાતીમાં ઇન્ટરેક્ટિવ સ્ક્રોલ-સ્ટોરીઝ, ઇતિહાસ, રહસ્ય અને સમાચાર.">
 <title>સમયચક્ર - ગુજરાતી સ્ક્રોલ-સ્ટોરી</title>
- <meta name="description" id="metaDesc" content="ગુજરાતીમાં ઇન્ટરેક્ટિવ સ્ક્રોલ-સ્ટોરીઝ, ઇતિહાસ, રહસ્ય અને સમાચાર.">
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -24,7 +24,8 @@
   .bar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:60;background:rgba(15,23,42,0.95);border:1px solid rgba(255,255,255,0.15);padding:8px 14px;border-radius:30px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
   .cbtn{background:#1e293b;color:#fff;border:0;padding:7px 13px;border-radius:20px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .cbtn.on{background:#ef4444}
-  #recBar{display:none;position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:70;background:#1e1b4b;border:1px solid #ef4444;padding:10px 14px;border-radius:14px;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,0.8);flex-wrap:wrap;justify-content:center;width:max-content;max-width:95vw}
+  #recBar{display:none;position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:70;background:#111827;border:1px solid #10b981;padding:12px 16px;border-radius:16px;flex-direction:column;gap:10px;align-items:center;box-shadow:0 15px 35px rgba(0,0,0,0.9);width:max-content;max-width:95vw}
+  .r-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
 </style>
 </head>
 <body>
@@ -33,15 +34,30 @@
   <a href="index.html">← હોમ</a>
   <span id="cnt" style="font-size:12px;color:#94a3b8;font-weight:700">1 / 1</span>
   <div style="display:flex;gap:6px">
-    <button onclick="openStudio()" title="Admin Voice Recorder">🎙️</button>
+    <button onclick="openStudio()" title="Admin Studio Recorder">🎙️</button>
     <a href="javascript:void(0)" onclick="doShare()" style="background:#10b981">📲 Share</a>
   </div>
 </div>
+
+<!-- Studio Recorder + Auto Audio Enhancer + Preview -->
 <div id="recBar">
-  <button id="recBtn" class="cbtn" style="background:#ef4444" onclick="startOrStopRec()">🔴 Start Rec & Scroll</button>
-  <button id="pauseRecBtn" class="cbtn" style="display:none;background:#f59e0b;color:#000" onclick="pauseOrResumeRec()">⏸ Pause Rec</button>
-  <span id="recStat" style="font-size:12px;color:#fde047;font-weight:700">Ready</span>
+  <div class="r-row">
+    <button id="recBtn" class="cbtn" style="background:#ef4444" onclick="startOrStopRec()">🔴 Start Rec & Scroll</button>
+    <button id="pauseRecBtn" class="cbtn" style="display:none;background:#f59e0b;color:#000" onclick="pauseOrResumeRec()">⏸ Pause</button>
+    <label class="cbtn" style="background:#334155;cursor:pointer">📂 જૂનો Audio સુધારો<input type="file" accept="audio/*" style="display:none" onchange="handleFileUpload(this)"></label>
+    <span id="recStat" style="font-size:12px;color:#fde047;font-weight:700">Studio Ready</span>
+  </div>
+  <div id="prevBox" style="display:none;flex-direction:column;gap:8px;width:100%;background:#1e293b;padding:10px;border-radius:12px;border:1px solid #38bdf8">
+    <div class="r-row" style="font-size:12px">
+      <label><input type="checkbox" id="chkBoost" checked onchange="reprocessAudio()"> 🔊 3x Loud & Crisp</label>
+      <label><input type="checkbox" id="chkEcho" checked onchange="reprocessAudio()"> ✨ Studio Echo</label>
+      <label><input type="checkbox" id="chkNoise" checked onchange="reprocessAudio()"> 🔇 Noise Clean</label>
+    </div>
+    <audio id="prevAudio" controls style="width:100%;height:36px"></audio>
+    <button id="dlAudioBtn" class="cbtn" style="background:#10b981;width:100%;font-size:13px" onclick="downloadEnhanced()">⬇️ Download Studio Audio (.wav)</button>
+  </div>
 </div>
+
 <div id="bgs"></div>
 <div id="box"></div>
 <audio id="myVoice"></audio>
@@ -56,21 +72,18 @@
 </div>
 <script>
 const fb={id:"adalaj-ni-vav",cat:"ઇતિહાસ",title:"અડાલજની વાવ: પથ્થરોમાં કોતરાયેલી અમર પ્રેમ અને બલિદાનની ગાથા",pubDate:"25 Nov 2026",s:[{t:"ઈસવીસન ૧૪૯૮માં ગુજરાતના પાટણ નજીક દાંડાઈ દેશના રાજા વીરસિંહ વાઘેલા રાજ કરતા હતા. તેમની રાણી રૂડાબાઈ અત્યંત રૂપવાન અને પ્રજાવત્સલ હતા.",i:"Adalaj.jpg",c:"#1e1b4b"},{t:"રાણી રૂડાબાઈએ પ્રજા માટે પાંચ માળ ઊંડી અને અદભૂત નકશીકામવાળી વાવ તૈયાર કરાવી અને પોતાના પતિની યાદમાં પ્રાણ ત્યાગી દીધા.",i:"Adalaj.jpg",c:"#1e1b4b"}]};
-let idx=0,playing=false,muted=false,tot=0,rafId=null,hasVoice=false,curId="adalaj-ni-vav";
-const BASE_SCROLL = 1.15;
-
+let idx=0,playing=false,muted=false,tot=0,rafId=null,hasVoice=false,curId="adalaj-ni-vav",lastTick=0;
 const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)upd(Number(e.target.dataset.i));});},{threshold:0.5});
 
 function renderStory(st){
   tot=st.s.length; curId=st.id||"adalaj-ni-vav";
- document.title = st.title + " - સમયચક્ર (SamayChakra)";
-const md = document.getElementById('metaDesc');
-if(md && st.s && st.s.at(0)) md.setAttribute('content', st.s.at(0).t.slice(0, 155));
+  document.title=st.title+" - સમયચક્ર";
+  const md=document.getElementById('metaDesc');
+  if(md&&st.s&&st.s.at(0)) md.setAttribute('content',st.s.at(0).t.slice(0,155));
   const vEl=document.getElementById('myVoice');
-  vEl.src = st.audio || ("audio/" + curId + ".webm");
-  vEl.onloadedmetadata = () => { hasVoice = true; };
-  vEl.onerror = () => { hasVoice = false; };
-
+  vEl.src=st.audio||("audio/"+curId+".wav");
+  vEl.onloadedmetadata=()=>{hasVoice=true;};
+  vEl.onerror=()=>{if(vEl.src.indexOf('.wav')!==-1)vEl.src="audio/"+curId+".webm";else hasVoice=false;};
   document.getElementById('bgs').innerHTML=st.s.map((x,i)=>'<div id="b'+i+'" class="bg '+(i===0?'active':'')+'" style="background-color:'+(x.c||'#1e1b4b')+';background-image:url(\''+x.i+'\')"></div>').join('');
   document.getElementById('box').innerHTML='<div class="hero"><div><span class="badge">'+st.cat+'</span><h2 style="font-size:24px;margin-bottom:8px">'+st.title+'</h2><p style="font-size:12px;color:#fde047;margin-bottom:8px;font-weight:700">📅 '+(st.pubDate||'')+'</p><p style="color:#94a3b8;font-size:13px">નીચે સ્ક્રોલ કરો અથવા Play દબાવો ↓</p></div></div>'+st.s.map((x,i)=>'<div class="sec" id="sec-'+i+'" data-i="'+i+'"><div class="card" id="card-'+i+'">'+x.t+'</div></div>').join('');
   document.querySelectorAll('.sec').forEach(el=>obs.observe(el));
@@ -85,45 +98,39 @@ function upd(i){
 }
 
 function syncSpeed(){
-  const mult = Number(document.getElementById('spd').value);
-  const vEl = document.getElementById('myVoice');
-  if(vEl) vEl.playbackRate = mult;
+  const vEl=document.getElementById('myVoice');
+  if(vEl) vEl.playbackRate=Number(document.getElementById('spd').value);
 }
-function continuousLoop(){
-  if(!playing) return;
-  const vEl = document.getElementById('myVoice');
-  const maxScroll = document.body.offsetHeight - window.innerHeight;
 
-  // જો સ્ટોરીમાં તમારો Voice-Over ઓડિયો હોય, તો સ્ક્રોલિંગ સીધું ઓડિયોના સમય સાથે લોક (Sync) થઈ જશે!
-  if(hasVoice && vEl && vEl.duration > 0 && !isRecording){
-    const progress = vEl.currentTime / vEl.duration;
-    window.scrollTo(0, maxScroll * progress);
-    if(vEl.ended || progress >= 0.995){
-      playing = false;
-      document.getElementById('pbtn').innerText = '▶ Replay';
-      document.getElementById('pbtn').classList.remove('on');
-      return;
+function continuousLoop(now){
+  if(!playing)return;
+  if(!lastTick) lastTick=now;
+  const dt=Math.min(now-lastTick,50); lastTick=now;
+  const vEl=document.getElementById('myVoice');
+  const maxScroll=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+
+  if(hasVoice&&vEl&&Number.isFinite(vEl.duration)&&vEl.duration>0&&!isRecording){
+    const progress=vEl.currentTime/vEl.duration;
+    window.scrollTo(0,maxScroll*progress);
+    if(vEl.ended||progress>=0.995){
+      playing=false; document.getElementById('pbtn').innerText='▶ Replay'; document.getElementById('pbtn').classList.remove('on'); return;
     }
-  } else {
-    // ઓડિયો વગરની સ્ટોરી અથવા રેકોર્ડિંગ સમયે 60fps ફિક્સ સ્પીડ (120Hz મોબાઈલમાં પણ ઝડપી નહીં થાય)
-    const mult = Number(document.getElementById('spd').value);
-    window.scrollBy(0, 1.15 * mult);
-    if(!isRecording && window.scrollY >= maxScroll - 5){
-      playing = false;
-      document.getElementById('pbtn').innerText = '▶ Replay';
-      document.getElementById('pbtn').classList.remove('on');
-      return;
+  }else{
+    const mult=Number(document.getElementById('spd').value);
+    window.scrollBy(0,(68*(dt/1000))*mult);
+    if(!isRecording&&window.scrollY>=maxScroll-5){
+      playing=false; document.getElementById('pbtn').innerText='▶ Replay'; document.getElementById('pbtn').classList.remove('on'); return;
     }
   }
-  rafId = requestAnimationFrame(continuousLoop);
+  rafId=requestAnimationFrame(continuousLoop);
 }
+
 function togglePlay(){
-  playing=!playing; const b=document.getElementById('pbtn'), vEl=document.getElementById('myVoice');
+  playing=!playing; const b=document.getElementById('pbtn'),vEl=document.getElementById('myVoice');
   if(playing){
-    if(b.innerText.indexOf('Replay')!==-1){ window.scrollTo(0,0); vEl.currentTime=0; }
-    b.innerText='⏸ Pause'; b.classList.add('on');
-    syncSpeed();
-    if(hasVoice && !muted && !isRecording) vEl.play().catch(()=>{});
+    if(b.innerText.indexOf('Replay')!==-1){window.scrollTo(0,0);vEl.currentTime=0;}
+    b.innerText='⏸ Pause'; b.classList.add('on'); syncSpeed(); lastTick=0;
+    if(hasVoice&&!muted&&!isRecording) vEl.play().catch(()=>{});
     rafId=requestAnimationFrame(continuousLoop);
   }else{
     b.innerText='▶ Play'; b.classList.remove('on'); cancelAnimationFrame(rafId); vEl.pause();
@@ -131,72 +138,96 @@ function togglePlay(){
 }
 
 function toggleMute(){
-  muted=!muted; const m=document.getElementById('mbtn'), vEl=document.getElementById('myVoice');
-  vEl.muted = muted;
-  if(muted){ m.innerText='🔇 Muted'; m.classList.add('on'); }
-  else{ m.innerText='🔊 Sound: ON'; m.classList.remove('on'); if(playing && hasVoice && !isRecording) vEl.play().catch(()=>{}); }
+  muted=!muted; const m=document.getElementById('mbtn'),vEl=document.getElementById('myVoice');
+  vEl.muted=muted;
+  if(muted){m.innerText='🔇 Muted';m.classList.add('on');}
+  else{m.innerText='🔊 Sound: ON';m.classList.remove('on');if(playing&&hasVoice&&!isRecording)vEl.play().catch(()=>{});}
 }
-
-// --- Unlimited Admin Recorder with Pause & Resume ---
-let mediaRec=null, chunks=[], isRecording=false, isRecPaused=false;
-
-function openStudio(){
-  const p = prompt("Admin પાસવર્ડ નાખો:");
-  if(p === "Vipul@2026#"){ document.getElementById('recBar').style.display='flex'; }
-  else if(p !== null) alert("ખોટો પાસવર્ડ!");
-}
+let mediaRec=null,chunks=[],isRecording=false,isRecPaused=false,rawBlob=null,enhancedBlob=null;
+function openStudio(){const p=prompt("Admin પાસવર્ડ નાખો:");if(p==="Vipul@2026#")document.getElementById('recBar').style.display='flex';else if(p!==null)alert("ખોટો પાસવર્ડ!");}
 
 async function startOrStopRec(){
   if(!isRecording){
     try{
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRec = new MediaRecorder(stream);
-      chunks = [];
-      mediaRec.ondataavailable = e => { if(e.data && e.data.size > 0) chunks.push(e.data); };
-      mediaRec.onstop = () => {
-        const blob = new Blob(chunks, { type: 'audio/webm' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = curId + ".webm";
-        a.click();
-        stream.getTracks().forEach(t => t.stop());
-        alert("પૂરું રેકોર્ડિંગ સેવ થઈ ગયું (" + curId + ".webm)! હવે GitHub ના audio ફોલ્ડરમાં Upload કરી દો.");
-      };
-      window.scrollTo(0,0);
-      document.getElementById('spd').value = "1.0";
-      mediaRec.start(1000); // Collect chunks every 1 sec for unlimited length
-      isRecording = true; isRecPaused = false;
-      document.getElementById('recBtn').innerText = "⏹ Stop & Save";
-      document.getElementById('pauseRecBtn').style.display = "inline-block";
-      document.getElementById('pauseRecBtn').innerText = "⏸ Pause Rec";
-      document.getElementById('recStat').innerText = "🎙️ Recording...";
+      const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      mediaRec=new MediaRecorder(stream); chunks=[];
+      mediaRec.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data);};
+      mediaRec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());rawBlob=new Blob(chunks,{type:'audio/webm'});await reprocessAudio();};
+      window.scrollTo(0,0); document.getElementById('spd').value="1.0";
+      mediaRec.start(1000); isRecording=true; isRecPaused=false;
+      document.getElementById('recBtn').innerText="⏹ Stop & Preview";
+      document.getElementById('pauseRecBtn').style.display="inline-block";
+      document.getElementById('recStat').innerText="🎙️ Recording...";
       if(!playing) togglePlay();
-    }catch(e){ alert("માઈક્રોફોન પરમિશન આપો!"); }
-  } else {
-    mediaRec.stop();
-    isRecording = false; isRecPaused = false;
-    document.getElementById('recBtn').innerText = "🔴 Start Rec & Scroll";
-    document.getElementById('pauseRecBtn').style.display = "none";
-    document.getElementById('recStat').innerText = "✅ Saved!";
+    }catch(e){alert("માઈક્રોફોન પરમિશન આપો!");}
+  }else{
+    mediaRec.stop(); isRecording=false; isRecPaused=false;
+    document.getElementById('recBtn').innerText="🔴 Start Rec & Scroll";
+    document.getElementById('pauseRecBtn').style.display="none";
     if(playing) togglePlay();
   }
 }
 
 function pauseOrResumeRec(){
-  if(!mediaRec || !isRecording) return;
+  if(!mediaRec||!isRecording)return;
   if(!isRecPaused){
-    mediaRec.pause();
-    isRecPaused = true;
-    document.getElementById('pauseRecBtn').innerText = "▶ Resume Rec";
-    document.getElementById('recStat').innerText = "⏸ Paused";
-    if(playing) togglePlay(); // Pause scrolling too
-  } else {
-    mediaRec.resume();
-    isRecPaused = false;
-    document.getElementById('pauseRecBtn').innerText = "⏸ Pause Rec";
-    document.getElementById('recStat').innerText = "🎙️ Recording...";
-    if(!playing) togglePlay(); // Resume scrolling together
+    mediaRec.pause(); isRecPaused=true; document.getElementById('pauseRecBtn').innerText="▶ Resume"; document.getElementById('recStat').innerText="⏸ Paused"; if(playing)togglePlay();
+  }else{
+    mediaRec.resume(); isRecPaused=false; document.getElementById('pauseRecBtn').innerText="⏸ Pause"; document.getElementById('recStat').innerText="🎙️ Recording..."; if(!playing)togglePlay();
   }
+}
+
+async function handleFileUpload(inp){if(inp.files&&inp.files.item(0)){rawBlob=inp.files.item(0);await reprocessAudio();}}
+
+async function reprocessAudio(){
+  if(!rawBlob)return;
+  document.getElementById('recStat').innerText="⏳ Enhancing...";
+  const actx=new(window.AudioContext||window.webkitAudioContext)();
+  const decoded=await actx.decodeAudioData(await rawBlob.arrayBuffer());
+  const off=new OfflineAudioContext(1,decoded.length,decoded.sampleRate);
+  const src=off.createBufferSource(); src.buffer=decoded; let last=src;
+
+  if(document.getElementById('chkNoise').checked){
+    const hp=off.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=95; last.connect(hp); last=hp;
+  }
+  if(document.getElementById('chkBoost').checked){
+    const bass=off.createBiquadFilter(); bass.type='lowshelf'; bass.frequency.value=160; bass.gain.value=3.5;
+    const crisp=off.createBiquadFilter(); crisp.type='peaking'; crisp.frequency.value=3400; crisp.Q.value=1.1; crisp.gain.value=5.5;
+    const gain=off.createGain(); gain.gain.value=3.2;
+    last.connect(bass); bass.connect(crisp); crisp.connect(gain); last=gain;
+  }
+  const comp=off.createDynamicsCompressor();
+  comp.threshold.value=-18; comp.knee.value=12; comp.ratio.value=6; comp.attack.value=0.003; comp.release.value=0.25;
+  last.connect(comp);
+
+  if(document.getElementById('chkEcho').checked){
+    const dly=off.createDelay(); dly.delayTime.value=0.13;
+    const fbG=off.createGain(); fbG.gain.value=0.15;
+    const wet=off.createGain(); wet.gain.value=0.16;
+    last.connect(dly); dly.connect(fbG); fbG.connect(dly); dly.connect(wet); wet.connect(comp);
+  }
+  comp.connect(off.destination); src.start(0);
+  enhancedBlob=toWav(await off.startRendering());
+  document.getElementById('prevAudio').src=URL.createObjectURL(enhancedBlob);
+  document.getElementById('prevBox').style.display='flex';
+  document.getElementById('recStat').innerText="✅ Preview સાંભળો ↓";
+}
+
+function downloadEnhanced(){
+  if(!enhancedBlob)return;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(enhancedBlob); a.download=curId+".wav"; a.click();
+  alert("ડાઉનલોડ થઈ ગયું ("+curId+".wav)! GitHub ના audio ફોલ્ડરમાં Upload કરી દો.");
+}
+
+function toWav(abuf){
+  const len=abuf.length*2+44, view=new DataView(new ArrayBuffer(len)), ch=abuf.getChannelData(0);
+  const s=(o,str)=>{for(let i=0;i<str.length;i++)view.setUint8(o+i,str.charCodeAt(i));};
+  s(0,'RIFF'); view.setUint32(4,len-8,true); s(8,'WAVE'); s(12,'fmt '); view.setUint32(16,16,true);
+  view.setUint16(20,1,true); view.setUint16(22,1,true); view.setUint32(24,abuf.sampleRate,true);
+  view.setUint32(28,abuf.sampleRate*2,true); view.setUint16(32,2,true); view.setUint16(34,16,true);
+  s(36,'data'); view.setUint32(40,abuf.length*2,true);
+  for(let i=0,pos=44;i<abuf.length;i++,pos+=2){const v=Math.max(-1,Math.min(1,ch[i]));view.setInt16(pos,v<0?v*0x8000:v*0x7FFF,true);}
+  return new Blob([view],{type:'audio/wav'});
 }
 
 function doShare(){window.open("https://api.whatsapp."+"com/send?text="+encodeURIComponent(document.title+" - "+location.href));}
