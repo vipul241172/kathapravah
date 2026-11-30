@@ -103,12 +103,19 @@ function fmtDate(s){
   }
   return '25 Nov 2026';
 }
-
+function shareCard(e, id, title){
+  e.preventDefault();
+  e.stopPropagation();
+  const base = location.href.split('index.html').at(0).split('?').at(0);
+  const fullUrl = base + 'story.html?id=' + id;
+  const waUrl = 'https://api.whatsapp.' + 'com/send?text=' + encodeURIComponent(title + ' - વાંચો અને સાંભળો: ' + fullUrl);
+  window.open(waUrl);
+}
 function render(list){
   const g = document.getElementById('grid');
   if(!list.length){ g.innerHTML = '<p style="color:#94a3b8;text-align:center;grid-column:1/-1;padding:40px">આ કેટેગરીમાં હજુ કોઈ વાર્તા નથી.</p>'; return; }
   g.innerHTML = list.map(function(s){
-    return '<article class="card"><a href="story.html?id=' + s.id + '" class="card-link"><div class="thumb">' + (s.image ? '<img src="' + s.image + '" onerror="this.style.display=\'none\'">' : '') + '<span class="badge">' + s.categoryName + '</span></div><div class="body"><div><h2>' + s.title + '</h2><p>' + s.desc + '</p></div><div class="foot"><span style="font-size:11px;color:#94a3b8">📅 ' + fmtDate(s) + '</span><span class="read-btn">વાંચો →</span></div></div></a></article>';
+    return '<article class="card"><a href="story.html?id=' + s.id + '" class="card-link"><div class="thumb">' + (s.image ? '<img src="' + s.image + '" onerror="this.style.display=\'none\'">' : '') + '<span class="badge">' + s.categoryName + '</span></div><div class="body"><div><h2>' + s.title + '</h2><p>' + s.desc + '</p></div><div class="foot"><span style="font-size:11px;color:#94a3b8">📅 ' + fmtDate(s) + '</span><div style="display:flex;gap:6px;align-items:center"><button type="button" onclick="shareCard(event,\'' + s.id + '\',\'' + s.title.replace(/'/g, '') + '\')" style="background:#10b981;color:#fff;border:0;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer">📲</button><span class="read-btn">વાંચો →</span></div></div></div></a></article>';
   }).join('');
 }
 
