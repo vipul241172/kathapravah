@@ -156,7 +156,7 @@ async function startOrStopRec(){
       mediaRec=new MediaRecorder(stream); chunks=[];
       mediaRec.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data);};
       mediaRec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());rawBlob=new Blob(chunks,{type:'audio/webm'});await reprocessAudio();};
-      window.scrollTo(0,0); document.getElementById('spd').value="1.0";
+      window.scrollTo(0,0); document.getElementById('spd').value="0.75";
       mediaRec.start(1000); isRecording=true; isRecPaused=false;
       document.getElementById('recBtn').innerText="⏹ Stop & Preview";
       document.getElementById('pauseRecBtn').style.display="inline-block";
