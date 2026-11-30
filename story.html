@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>સમયચક્ર - ગુજરાતી સ્ક્રોલ-સ્ટોરી</title>
+ <meta name="description" id="metaDesc" content="ગુજરાતીમાં ઇન્ટરેક્ટિવ સ્ક્રોલ-સ્ટોરીઝ, ઇતિહાસ, રહસ્ય અને સમાચાર.">
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -62,6 +63,9 @@ const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)upd(N
 
 function renderStory(st){
   tot=st.s.length; curId=st.id||"adalaj-ni-vav";
+ document.title = st.title + " - સમયચક્ર (SamayChakra)";
+const md = document.getElementById('metaDesc');
+if(md && st.s && st.s.at(0)) md.setAttribute('content', st.s.at(0).t.slice(0, 155));
   const vEl=document.getElementById('myVoice');
   vEl.src = st.audio || ("audio/" + curId + ".webm");
   vEl.onloadedmetadata = () => { hasVoice = true; };
