@@ -37,7 +37,7 @@
   <b style="color:#ef4444;font-size:20px">⏳ સમયચક્ર Admin</b>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <a href="https://github.com" target="_blank" class="btn dark" style="color:#38bdf8">📤 Image Upload</a>
-    <a href="https://github.com" target="_blank" class="btn dark" style="color:#fde047">🎙️ Audio Upload</a>
+    <a href="https://github.com" target="_blank" class="btn dark" style="color:#fde047">🎙️ Audio Upload</a><button type="button" onclick="dlSitemap()" class="btn dark" style="color:#10b981">🗺️ Download sitemap.xml</button>
     <a href="index.html" class="btn dark">🌐 વેબસાઈટ જુઓ</a>
   </div>
 </header>
@@ -138,6 +138,18 @@ function gen(){
 }
 function dl(i){ if(!confirm('આ સ્ટોરી ડિલીટ કરવા નવો કોડ બનશે. આગળ વધવું છે?'))return; const upArr=ex.slice(); upArr.splice(i,1); const js=JSON.stringify(upArr); document.getElementById('jo').value=js; document.getElementById('ob').style.display='block'; }
 function cp(){ const o=document.getElementById('jo'); o.select(); navigator.clipboard.writeText(o.value); alert('કોડ Copy થઈ ગયો છે!'); }
+ function dlSitemap(){
+  const base = location.href.split('admin.html').at(0);
+  const pages = ['', 'cricket.html', 'about.html', 'privacy.html', 'disclaimer.html', 'contact.html', 'story.html?id=adalaj-ni-vav'];
+  ex.forEach(s => pages.push('story.html?id=' + s.id));
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://sitemaps.org">\n' +
+    pages.map(p => '  <url>\n    <loc>' + base + p + '</loc>\n    <priority>' + (p===''?'1.0':'0.8') + '</priority>\n  </url>').join('\n') +
+    '\n</urlset>';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([xml], {type: 'application/xml'}));
+  a.download = 'sitemap.xml';
+  a.click();
+}
 add(2);
 </script>
 </body>
