@@ -21,7 +21,6 @@
   .badge{background:#ef4444;color:#fff;font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;display:inline-block;margin-bottom:12px}
   .sec{margin:40px 0;display:flex;align-items:center;justify-content:center}
   .card{background:rgba(15,23,42,0.86);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:24px;font-size:19px;line-height:1.85;box-shadow:0 15px 35px rgba(0,0,0,0.55);width:100%}
-  .card.speaking{border-color:#facc15;box-shadow:0 0 28px rgba(250,204,21,0.35)}
   .bar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:60;background:rgba(15,23,42,0.95);border:1px solid rgba(255,255,255,0.15);padding:8px 14px;border-radius:30px;display:flex;gap:8px;align-items:center}
   .cbtn{background:#1e293b;color:#fff;border:0;padding:7px 13px;border-radius:20px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .cbtn.on{background:#ef4444}
@@ -36,9 +35,11 @@
 </div>
 <div id="bgs"></div>
 <div id="box"></div>
+<audio id="myVoice"></audio>
+
 <div class="bar">
   <button id="pbtn" class="cbtn" onclick="togglePlay()">▶ Play</button>
-  <button id="vbtn" class="cbtn" onclick="toggleVoice()">🗣️ Voice: OFF</button>
+  <button id="vbtn" class="cbtn" onclick="toggleVoice()">🎙️ Voice: OFF</button>
   <select id="spd" style="background:#1e293b;color:#fff;border:0;padding:6px 10px;border-radius:14px;font-family:inherit;font-size:12px">
     <option value="1.2">Normal</option>
     <option value="2.2">Fast</option>
@@ -47,15 +48,15 @@
 </div>
 
 <script>
-const fb={cat:"ઇતિહાસ",title:"અડાલજની વાવ: પથ્થરોમાં કોતરાયેલી અમર પ્રેમ અને બલિદાનની ગાથા",pubDate:"25 Nov 2026",s:[{t:"ઈસવીસન ૧૪૯૮માં ગુજરાતના પાટણ નજીક દાંડાઈ દેશના રાજા વીરસિંહ વાઘેલા રાજ કરતા હતા. તેમની રાણી રૂડાબાઈ અત્યંત રૂપવાન અને પ્રજાવત્સલ હતા.",i:"Adalaj.jpg",c:"#1e1b4b"},{t:"રાણી રૂડાબાઈએ પ્રજા માટે પાંચ માળ ઊંડી અને અદભૂત નકશીકામવાળી વાવ તૈયાર કરાવી અને પોતાના પતિની યાદમાં પ્રાણ ત્યાગી દીધા.",i:"Adalaj.jpg",c:"#1e1b4b"}]};
-let idx=0,playing=false,speaking=false,tot=0,auds=[],rafId=null;
+const fb={cat:"ઇતિહાસ",title:"અડાલજની વાવ: પથ્થરોમાં કોતરાયેલી અમર પ્રેમ અને બલિદાનની ગાથા",pubDate:"25 Nov 2026",audio:"",s:[{t:"ઈસવીસન ૧૪૯૮માં ગુજરાતના પાટણ નજીક દાંડાઈ દેશના રાજા વીરસિંહ વાઘેલા રાજ કરતા હતા. તેમની રાણી રૂડાબાઈ અત્યંત રૂપવાન અને પ્રજાવત્સલ હતા.",i:"Adalaj.jpg",c:"#1e1b4b"},{t:"રાણી રૂડાબાઈએ પ્રજા માટે પાંચ માળ ઊંડી અને અદભૂત નકશીકામવાળી વાવ તૈયાર કરાવી અને પોતાના પતિની યાદમાં પ્રાણ ત્યાગી દીધા.",i:"Adalaj.jpg",c:"#1e1b4b"}]};
+let idx=0,playing=false,speaking=false,tot=0,rafId=null,customAudio="";
 
-const obs=new IntersectionObserver(es=>{
-  es.forEach(e=>{if(e.isIntersecting)upd(Number(e.target.dataset.i));});
-},{threshold:0.5});
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)upd(Number(e.target.dataset.i));});},{threshold:0.5});
 
 function renderStory(st){
-  tot=st.s.length;
+  tot=st.s.length; customAudio=st.audio||"";
+  const vEl=document.getElementById('myVoice');
+  if(customAudio){ vEl.src=customAudio; document.getElementById('vbtn').innerText='🎙️ My Voice: OFF'; }
   document.getElementById('bgs').innerHTML=st.s.map((x,i)=>'<div id="b'+i+'" class="bg '+(i===0?'active':'')+'" style="background-color:'+(x.c||'#1e1b4b')+';background-image:url(\''+x.i+'\')"></div>').join('');
   document.getElementById('box').innerHTML='<div class="hero"><div><span class="badge">'+st.cat+'</span><h2 style="font-size:24px;margin-bottom:8px">'+st.title+'</h2><p style="font-size:12px;color:#fde047;margin-bottom:8px;font-weight:700">📅 '+(st.pubDate||'')+'</p><p style="color:#94a3b8;font-size:13px">નીચે સ્ક્રોલ કરો અથવા Play દબાવો ↓</p></div></div>'+st.s.map((x,i)=>'<div class="sec" id="sec-'+i+'" data-i="'+i+'"><div class="card" id="card-'+i+'">'+x.t+'</div></div>').join('');
   document.querySelectorAll('.sec').forEach(el=>obs.observe(el));
@@ -71,67 +72,31 @@ function upd(i){
 
 function continuousLoop(){
   if(!playing)return;
-  const speed=Number(document.getElementById('spd').value);
-  window.scrollBy(0,speed);
+  window.scrollBy(0,Number(document.getElementById('spd').value));
   if((window.innerHeight+window.scrollY)>=document.body.offsetHeight-10){
-    playing=false;
-    document.getElementById('pbtn').innerText='▶ Replay';
-    document.getElementById('pbtn').classList.remove('on');
-    return;
+    playing=false; document.getElementById('pbtn').innerText='▶ Replay'; document.getElementById('pbtn').classList.remove('on');
+    document.getElementById('myVoice').pause(); return;
   }
   rafId=requestAnimationFrame(continuousLoop);
 }
 
 function togglePlay(){
-  playing=!playing;
-  const b=document.getElementById('pbtn');
+  playing=!playing; const b=document.getElementById('pbtn'), vEl=document.getElementById('myVoice');
   if(playing){
-    if(b.innerText.indexOf('Replay')!==-1)window.scrollTo(0,0);
-    b.innerText='⏸ Pause';
-    b.classList.add('on');
+    if(b.innerText.indexOf('Replay')!==-1){ window.scrollTo(0,0); vEl.currentTime=0; }
+    b.innerText='⏸ Pause'; b.classList.add('on');
+    if(customAudio && speaking) vEl.play().catch(()=>{});
     rafId=requestAnimationFrame(continuousLoop);
   }else{
-    b.innerText='▶ Play';
-    b.classList.remove('on');
-    cancelAnimationFrame(rafId);
+    b.innerText='▶ Play'; b.classList.remove('on'); cancelAnimationFrame(rafId); vEl.pause();
   }
-}
-
-function stopV(){
-  auds.forEach(a=>{if(a){a.pause();a.currentTime=0;}});
-  document.querySelectorAll('.card').forEach(c=>c.classList.remove('speaking'));
 }
 
 function toggleVoice(){
-  speaking=!speaking;
-  const v=document.getElementById('vbtn');
-  if(speaking){v.innerText='🗣️ Voice: ON';v.classList.add('on');speakSeq(idx);}
-  else{v.innerText='🗣️ Voice: OFF';v.classList.remove('on');stopV();}
-}
-
-function speakSeq(i){
-  if(!speaking||i>=tot){stopV();return;}
-  stopV();
-  const c=document.getElementById('card-'+i);
-  if(!c)return;
-  const txt=c.innerText.trim();
-  c.classList.add('speaking');
-  const parts=txt.match(/[^।.?!]+[।.?!]*/g)||[txt];
-  let p=0;
-  const base="https://translate.google."+"com/translate_tts?ie=UTF-8&tl=gu&client=gtx&q=";
-  function nxt(){
-    if(!speaking)return stopV();
-    if(p>=parts.length){c.classList.remove('speaking');speakSeq(i+1);return;}
-    const q=encodeURIComponent(parts[p++].trim().slice(0,180));
-    if(!q)return nxt();
-    const au=new Audio(base+q);
-    au.referrerPolicy="no-referrer";
-    auds.push(au);
-    au.onended=nxt;
-    au.onerror=nxt;
-    au.play().catch(nxt);
-  }
-  nxt();
+  speaking=!speaking; const v=document.getElementById('vbtn'), vEl=document.getElementById('myVoice');
+  if(!customAudio){ alert("આ સ્ટોરીમાં હજુ તમારો Voice-Over ઓડિયો ઉમેરેલો નથી. Admin માંથી audio/story.mp3 ઉમેરો!"); speaking=false; return; }
+  if(speaking){ v.innerText='🎙️ My Voice: ON'; v.classList.add('on'); vEl.play().catch(()=>{}); }
+  else{ v.innerText='🎙️ My Voice: OFF'; v.classList.remove('on'); vEl.pause(); }
 }
 
 function doShare(){window.open("https://api.whatsapp."+"com/send?text="+encodeURIComponent(document.title+" - "+location.href));}
@@ -140,8 +105,8 @@ function getDt(id){if(id&&id.indexOf('st-')===0){const t=Number(id.replace('st-'
 const sid=new URLSearchParams(location.search).get('id');
 if(!sid||sid==="adalaj-ni-vav")renderStory(fb);
 else{
-  fetch(sid+".json?t="+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json();}).then(f=>renderStory({cat:f.categoryName,title:f.title,pubDate:getDt(f.id),s:f.s})).catch(()=>{
-    fetch("stories.json?t="+Date.now()).then(r=>r.json()).then(a=>{const f=Array.isArray(a)?a.find(x=>x.id===sid):null;if(f)renderStory({cat:f.categoryName,title:f.title,pubDate:getDt(f.id),s:f.s});else renderStory(fb);}).catch(()=>renderStory(fb));
+  fetch(sid+".json?t="+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json();}).then(f=>renderStory({cat:f.categoryName,title:f.title,pubDate:getDt(f.id),audio:f.audio,s:f.s})).catch(()=>{
+    fetch("stories.json?t="+Date.now()).then(r=>r.json()).then(a=>{const f=Array.isArray(a)?a.find(x=>x.id===sid):null;if(f)renderStory({cat:f.categoryName,title:f.title,pubDate:getDt(f.id),audio:f.audio,s:f.s});else renderStory(fb);}).catch(()=>renderStory(fb));
   });
 }
 </script>
