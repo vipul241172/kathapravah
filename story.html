@@ -184,7 +184,7 @@ async function reprocessAudio(){
   document.getElementById('recStat').innerText="⏳ Enhancing...";
   const actx=new(window.AudioContext||window.webkitAudioContext)();
   const decoded=await actx.decodeAudioData(await rawBlob.arrayBuffer());
-  const off=new OfflineAudioContext(1,decoded.length,decoded.sampleRate);
+  const off=new OfflineAudioContext(1,Math.ceil(decoded.duration*16000),16000);
   const src=off.createBufferSource(); src.buffer=decoded; let last=src;
 
   if(document.getElementById('chkNoise').checked){
