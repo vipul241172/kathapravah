@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎧 Audio Stories (ઓડિયો) - સમયચક્ર</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans Gujarati',sans-serif;background:#060913;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{background:rgba(10,15,28,0.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.08);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
+  .logo{font-size:21px;font-weight:800;color:#f59e0b;text-decoration:none;display:flex;align-items:center;gap:8px}
+  .back{background:#1e293b;color:#fff;text-decoration:none;padding:7px 14px;border-radius:10px;font-size:13px;font-weight:700}
+
+  .wrap{max-width:1100px;margin:22px auto;padding:0 16px;width:100%;flex:1;display:grid;grid-template-columns:1fr 1.1fr;gap:24px;align-items:start}
+  @media(max-width:850px){.wrap{grid-template-columns:1fr}}
+
+  /* Podcast Player Card */
+  .player-box{background:linear-gradient(145deg,#111827,#1e1b4b);border:1px solid rgba(245,158,11,0.35);border-radius:20px;padding:22px;text-align:center;box-shadow:0 15px 35px rgba(0,0,0,0.55);position:sticky;top:76px}
+  @media(max-width:850px){.player-box{position:static}}
+  .cover{width:210px;height:210px;margin:0 auto 16px;border-radius:18px;overflow:hidden;border:3px solid #f59e0b;box-shadow:0 10px 25px rgba(245,158,11,0.3)}
+  .cover img{width:100%;height:100%;object-fit:cover}
+  .p-title{font-size:19px;font-weight:800;line-height:1.4;margin-bottom:8px;color:#fff}
+  .p-desc{font-size:13px;color:#cbd5e1;line-height:1.6;margin-bottom:16px}
+  .ad-slot{min-height:12px;margin:10px 0;border-radius:10px}
+
+  .controls{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+  .cbtn{background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.12);padding:9px 14px;border-radius:22px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .play-main{background:linear-gradient(135deg,#f59e0b,#ef4444);border:0;padding:11px 22px;font-size:15px}
+
+  /* Audio List */
+  .list-panel{background:rgba(17,24,39,0.88);border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:18px}
+  .a-item{display:flex;gap:12px;align-items:center;background:#0f172a;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px;margin-bottom:12px;cursor:pointer;transition:0.25s}
+  .a-item:hover,.a-item.active{border-color:#f59e0b;background:#1e1b4b;transform:translateY(-2px)}
+  .a-thumb{width:76px;height:64px;border-radius:8px;overflow:hidden;flex-shrink:0;background:#1e293b}
+  .a-thumb img{width:100%;height:100%;object-fit:cover}
+  .a-info h3{font-size:14px;font-weight:700;line-height:1.35;margin-bottom:4px}
+  .a-info p{font-size:11px;color:#94a3b8;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+
+  footer{background:#05080f;border-top:1px solid #1f2937;text-align:center;padding:18px;color:#64748b;font-size:13px;margin-top:40px}
+  footer a{color:#94a3b8;text-decoration:none;margin:0 8px}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">🎧 Audio Stories</a>
+  <a href="index.html" class="back">← સમયચક્ર હોમ</a>
+</header>
+
+<div class="wrap">
+  <!-- Podcast Player Screen -->
+  <div class="player-box">
+    <div id="audio-ad-slot" class="ad-slot"></div>
+    <div class="cover"><img id="pImg" src="Adalaj.jpg" onerror="this.src='Adalaj.jpg'"></div>
+    <span id="pCat" style="background:#f59e0b;color:#000;font-size:11px;font-weight:800;padding:3px 10px;border-radius:12px;display:inline-block;margin-bottom:8px">ઓડિયો સ્ટોરી</span>
+    <h2 id="pTitle" class="p-title">Story પસંદ કરો...</h2>
+    <p id="pDesc" class="p-desc">જમણી બાજુના લિસ્ટમાંથી કોઈ પણ Story પર ક્લિક કરીને ફક્ત અવાજમાં સાંભળો.</p>
+
+    <audio id="podAudio" controls style="width:100%;height:40px;margin-top:6px"></audio>
+
+    <div class="controls">
+      <button class="cbtn" onclick="skip(-10)">⏪ -10s</button>
+      <button id="ppBtn" class="cbtn play-main" onclick="togglePod()">▶ સાંભળો (Play)</button>
+      <button class="cbtn" onclick="skip(10)">+10s ⏩</button>
+      <select id="pSpd" onchange="document.getElementById('podAudio').playbackRate=Number(this.value)" style="background:#1e293b;color:#fff;border:0;padding:8px 10px;border-radius:16px;font-family:inherit;font-size:12px">
+        <option value="0.75">0.75x</option>
+        <option value="1.0" selected>1.0x</option>
+        <option value="1.25">1.25x</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Audio Stories List -->
+  <div class="list-panel">
+    <h2 style="font-size:18px;color:#fde047;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px">🎙️ બધી ઓડિયો વાર્તાઓ</h2>
+    <div id="aList"><p style="color:#94a3b8;text-align:center;padding:25px">ઓડિયો સ્ટોરીઝ લોડ થઈ રહી છે...</p></div>
+  </div>
+</div>
+
+<footer>
+  <a href="about.html">About Us</a> • <a href="privacy.html">Privacy Policy</a> • <a href="disclaimer.html">Disclaimer</a> • <a href="contact.html">Contact</a>
+  <br><br>© 2026 સમયચક્ર (SamayChakra). All Rights Reserved.
+</footer>
+
+<script>
+let stories = [];
+const au = document.getElementById('podAudio');
+const pp = document.getElementById('ppBtn');
+
+au.onplay = () => { pp.innerText = '⏸ Pause'; };
+au.onpause = () => { pp.innerText = '▶ સાંભળો (Play)'; };
+au.onerror = () => {
+  if(au.src.indexOf('.wav') !== -1) au.src = au.src.replace('.wav', '.webm');
+};
+
+function selectAudio(i, autoPlay){
+  const s = stories.at(i);
+  if(!s) return;
+  document.querySelectorAll('.a-item').forEach((el, k) => el.classList.toggle('active', k === i));
+  document.getElementById('pImg').src = s.image || 'Adalaj.jpg';
+  document.getElementById('pCat').innerText = '🎧 ' + (s.categoryName || 'ઓડિયો');
+  document.getElementById('pTitle').innerText = s.title;
+  document.getElementById('pDesc').innerText = s.desc || '';
+  au.src = s.audio || ('audio/' + s.id + '.wav');
+  au.playbackRate = Number(document.getElementById('pSpd').value);
+  if(autoPlay) au.play().catch(() => {});
+}
+
+function togglePod(){
+  if(au.paused) au.play().catch(() => {});
+  else au.pause();
+}
+
+function skip(sec){
+  if(au.duration) au.currentTime = Math.max(0, Math.min(au.duration, au.currentTime + sec));
+}
+
+fetch("stories.json?t=" + Date.now()).then(r => r.json()).then(all => {
+  const box = document.getElementById('aList');
+  if(!Array.isArray(all) || !all.length){ box.innerHTML = '<p style="color:#94a3b8;text-align:center">હજુ કોઈ સ્ટોરી નથી.</p>'; return; }
+  stories = all;
+  box.innerHTML = stories.map((s, i) =>
+    '<div class="a-item" onclick="selectAudio(' + i + ', true)">' +
+      '<div class="a-thumb"><img src="' + (s.image || 'Adalaj.jpg') + '" onerror="this.src=\'Adalaj.jpg\'"></div>' +
+      '<div class="a-info"><h3>' + s.title + '</h3><p>' + (s.desc || '') + '</p><span style="font-size:11px;color:#f59e0b;font-weight:700">🎧 સાંભળવા ક્લિક કરો ▶</span></div>' +
+    '</div>'
+  ).join('');
+  selectAudio(0, false);
+}).catch(() => {});
+</script>
+</body>
+</html>
+<!-- COMPLETE -->
