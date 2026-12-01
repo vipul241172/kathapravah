@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Games રમો અને મફત Reward જીતો - સમયચક્ર</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans Gujarati',sans-serif;background:#060913;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{background:rgba(10,15,28,0.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:8px}
+  .logo{font-size:20px;font-weight:800;color:#10b981;text-decoration:none}
+  .wallet{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1e1b4b,#312e81);border:1px solid #facc15;padding:6px 14px;border-radius:22px;font-size:13px;font-weight:800;color:#fde047}
+  .back{background:#1e293b;color:#fff;text-decoration:none;padding:7px 13px;border-radius:10px;font-size:13px;font-weight:700}
+
+  .wrap{max-width:920px;margin:18px auto;padding:0 16px;width:100%;flex:1}
+  /* AdSense Policy-Safe Top Slot (Clear spacing from buttons) */
+  .ad-safe-slot{min-height:14px;margin:0 auto 18px;text-align:center;border-radius:12px}
+
+  /* Reward & Rank Progress Bar */
+  .rew-card{background:linear-gradient(135deg,#111827,#1e293b);border:1px solid rgba(250,204,21,0.35);border-radius:16px;padding:14px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  .pbar{width:100%;height:10px;background:#0f172a;border-radius:10px;overflow:hidden;margin-top:6px}
+  .pfill{height:100%;background:linear-gradient(90deg,#f59e0b,#10b981);width:0%;transition:width 0.4s}
+  .claim-btn{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border:0;padding:9px 16px;border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+
+  /* Game Category Tabs */
+  .gtabs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:20px}
+  .gtab{background:#111827;color:#cbd5e1;border:1px solid rgba(255,255,255,0.12);padding:10px 16px;border-radius:14px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:0.25s}
+  .gtab.on{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border-color:#fde047;box-shadow:0 6px 18px rgba(16,185,129,0.4)}
+
+  /* Game Arena Box */
+  .arena{background:rgba(17,24,39,0.9);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:24px;text-align:center;box-shadow:0 15px 35px rgba(0,0,0,0.5)}
+  .gsec{display:none}
+  .gsec.active{display:block;animation:fadeIn 0.35s}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  .abtn{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:0;padding:12px 24px;border-radius:14px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;margin:6px}
+  .qopt{display:block;width:100%;max-width:480px;margin:10px auto;background:#1e293b;color:#fff;border:1px solid #334155;padding:12px;border-radius:12px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;text-align:left;transition:0.2s}
+  .qopt:hover{border-color:#38bdf8;background:#0f172a}
+
+  /* Memory Grid */
+  .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:340px;margin:16px auto}
+  .mcard{height:68px;background:#1e293b;border:2px solid #334155;border-radius:12px;font-size:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+  .mcard.open{background:#064e3b;border-color:#10b981}
+
+  /* Reward Claim Modal */
+  #claimModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99;align-items:center;justify-content:center;padding:16px}
+  .mbox{background:#111827;border:2px solid #facc15;border-radius:18px;padding:22px;max-width:380px;width:100%;text-align:center}
+  .mbox input{width:100%;background:#1e293b;border:1px solid #334155;color:#fff;padding:10px;border-radius:8px;margin-top:10px;font-family:inherit}
+
+  footer{background:#05080f;border-top:1px solid #1f2937;text-align:center;padding:18px;color:#64748b;font-size:13px;margin-top:40px}
+  footer a{color:#94a3b8;text-decoration:none;margin:0 8px}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">🎮 સમયચક્ર Games</a>
+  <div class="wallet">🪙 <span id="coinVal">0</span> Coins • <span id="rankVal">🥉 Bronze</span></div>
+  <a href="index.html" class="back">← હોમ</a>
+</header>
+
+<div class="wrap">
+  <!-- AdSense Policy-Safe Top Slot -->
+  <div id="game-top-ad" class="ad-safe-slot"></div>
+
+  <!-- Addictive Reward Progress Card -->
+  <div class="rew-card">
+    <div style="flex:1;min-width:220px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
+        <span>🎁 મફત Reward ટાર્ગેટ (500 Coins)</span>
+        <span id="pctTxt" style="color:#fde047">0 / 500</span>
+      </div>
+      <div class="pbar"><div id="pFill" class="pfill"></div></div>
+      <p style="font-size:11px;color:#94a3b8;margin-top:5px">🔥 Daily Streak: <b id="strk" style="color:#10b981">1 દિવસ</b> • રમતા રહો અને Coins વધારો!</p>
+    </div>
+    <button id="claimBtn" class="claim-btn" onclick="openClaim()">🎁 Reward Claim કરો</button>
+  </div>
+
+  <!-- 4 Game Categories -->
+  <div class="gtabs">
+    <button class="gtab on" onclick="swGame('cric',this)">🏏 ક્રિકેટ ગેમ</button>
+    <button class="gtab" onclick="swGame('quiz',this)">🧠 ગુજરાતી ક્વિઝ</button>
+    <button class="gtab" onclick="swGame('spin',this)">🎡 સ્પિન & વિન</button>
+    <button class="gtab" onclick="swGame('mem',this)">🧩 મેમરી પઝલ</button>
+  </div>
+
+  <div class="arena">
+    <!-- 1. Cricket Super Over -->
+    <div id="g-cric" class="gsec active">
+      <h2 style="color:#38bdf8;margin-bottom:8px">🏏 Super Over ક્રિકેટ ચેલેન્જ</h2>
+      <p style="color:#94a3b8;font-size:13px;margin-bottom:14px">૬ બોલમાં વધુમાં વધુ રન બનાવો! દરેક સિક્સર પર +15 Coins મળશે.</p>
+      <div style="background:#0f172a;padding:16px;border-radius:14px;max-width:400px;margin:0 auto 14px;border:1px solid #1e293b">
+        <div style="font-size:28px;font-weight:800;color:#fde047" id="cScore">રન: 0 | બોલ: 6 બાકી</div>
+        <p id="cMsg" style="margin-top:8px;font-size:15px;color:#6ee7b7;font-weight:700">શોટ મારવા નીચેનું બટન દબાવો!</p>
+      </div>
+      <button id="hitBtn" class="abtn" onclick="playBall()">🏏 શોટ મારો (Hit Shot)</button>
+      <button class="abtn" style="background:#1e293b" onclick="resetCric()">🔄 નવી ઓવર</button>
+    </div>
+
+    <!-- 2. Gujarati GK Quiz -->
+    <div id="g-quiz" class="gsec">
+      <h2 style="color:#fde047;margin-bottom:8px">🧠 ગુજરાતી જનરલ નોલેજ ક્વિઝ</h2>
+      <p style="color:#94a3b8;font-size:13px;margin-bottom:14px">દરેક સાચા જવાબ પર +25 Coins જીતો!</p>
+      <div id="qBox"></div>
+    </div>
+
+    <!-- 3. Spin & Win -->
+    <div id="g-spin" class="gsec">
+      <h2 style="color:#ec4899;margin-bottom:8px">🎡 લકી સ્પિન વ્હીલ (Spin & Win)</h2>
+      <p style="color:#94a3b8;font-size:13px;margin-bottom:16px">ચક્ર ફેરવો અને 10 થી 100 સુધી મફત Coins જીતો!</p>
+      <div id="wheel" style="width:150px;height:150px;margin:0 auto 16px;border-radius:50%;border:6px solid #facc15;background:conic-gradient(#ef4444 0 90deg,#10b981 90deg 180deg,#3b82f6 180deg 270deg,#f59e0b 270deg 360deg);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;transition:transform 2s cubic-bezier(0.2,0.8,0.2,1)">🎁</div>
+      <p id="sMsg" style="color:#fde047;font-weight:700;margin-bottom:10px"></p>
+      <button id="spinBtn" class="abtn" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)" onclick="doSpin()">🎡 ચક્ર ફેરવો (Spin)</button>
+    </div>
+
+    <!-- 4. Memory Card Puzzle -->
+    <div id="g-mem" class="gsec">
+      <h2 style="color:#10b981;margin-bottom:8px">🧩 મેમરી કાર્ડ પઝલ</h2>
+      <p style="color:#94a3b8;font-size:13px">એકસરખા ૨ ચિત્રો શોધો અને +50 Coins બોનસ જીતો!</p>
+      <div id="mGrid" class="mgrid"></div>
+      <button class="abtn" style="background:#1e293b;font-size:13px" onclick="initMem()">🔄 નવી પઝલ</button>
+    </div>
+  </div>
+
+  <!-- AdSense Policy-Safe Bottom Slot -->
+  <div id="game-bottom-ad" class="ad-safe-slot" style="margin-top:22px"></div>
+</div>
+<!-- Reward Claim Popup -->
+<div id="claimModal">
+  <div class="mbox">
+    <h3 style="color:#fde047;margin-bottom:8px">🎉 મફત Reward ક્લેમ કરો</h3>
+    <p id="clInfo" style="font-size:13px;color:#cbd5e1"></p>
+    <input type="text" id="uName" placeholder="તમારું પૂરું નામ લખો">
+    <input type="tel" id="uPhone" placeholder="તમારો WhatsApp નંબર લખો">
+    <button class="abtn" style="width:100%;margin:12px 0 6px;background:#10b981" onclick="sendClaim()">📲 WhatsApp પર Claim મોકલો</button>
+    <button class="abtn" style="width:100%;margin:0;background:#1e293b;font-size:12px" onclick="document.getElementById('claimModal').style.display='none'">બંધ કરો</button>
+  </div>
+</div>
+
+<footer>
+  <a href="about.html">About Us</a> • <a href="privacy.html">Privacy Policy</a> • <a href="disclaimer.html">Disclaimer</a> • <a href="contact.html">Contact</a>
+  <br><br>© 2026 સમયચક્ર (SamayChakra). All Rights Reserved.
+</footer>
+
+<script>
+let coins = Number(localStorage.getItem('sc_coins') || 50); // 50 Welcome Bonus Coins!
+function addCoins(n){
+  coins += n;
+  localStorage.setItem('sc_coins', coins);
+  updWallet();
+}
+function updWallet(){
+  document.getElementById('coinVal').innerText = coins;
+  document.getElementById('pctTxt').innerText = Math.min(coins, 500) + ' / 500';
+  document.getElementById('pFill').style.width = Math.min(100, (coins / 500) * 100) + '%';
+  let rk = '🥉 Bronze';
+  if(coins >= 1000) rk = '💎 Diamond';
+  else if(coins >= 500) rk = '🥇 Gold';
+  else if(coins >= 200) rk = '🥈 Silver';
+  document.getElementById('rankVal').innerText = rk;
+}
+updWallet();
+
+function swGame(id, btn){
+  document.querySelectorAll('.gtab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.gsec').forEach(s => s.classList.remove('active'));
+  document.getElementById('g-' + id).classList.add('active');
+}
+
+// 1. Cricket Super Over
+let runs = 0, balls = 6;
+function playBall(){
+  if(balls <= 0) return;
+  balls--;
+  const outcomes = [0, 1, 2, 4, 6, 'W'];
+  const shot = outcomes.at(Math.floor(Math.random() * outcomes.length));
+  const msg = document.getElementById('cMsg');
+  if(shot === 'W'){
+    msg.innerText = '😱 આઉટ (WICKET)! 0 રન!';
+    msg.style.color = '#f87171';
+  } else {
+    runs += shot;
+    msg.style.color = '#6ee7b7';
+    if(shot === 6){ msg.innerText = '🚀 શાનદાર SIX! (+15 Coins)'; addCoins(15); }
+    else if(shot === 4){ msg.innerText = '🔥 કડક FOUR! (+10 Coins)'; addCoins(10); }
+    else { msg.innerText = '🏏 ' + shot + ' રન મળ્યા! (+3 Coins)'; addCoins(3); }
+  }
+  document.getElementById('cScore').innerText = 'રન: ' + runs + ' | બોલ: ' + balls + ' બાકી';
+  if(balls === 0){
+    document.getElementById('hitBtn').disabled = true;
+    msg.innerText += ' — ઓવર પૂરી! કુલ ' + runs + ' રન!';
+  }
+}
+function resetCric(){
+  runs = 0; balls = 6;
+  document.getElementById('hitBtn').disabled = false;
+  document.getElementById('cScore').innerText = 'રન: 0 | બોલ: 6 બાકી';
+  document.getElementById('cMsg').innerText = 'શોટ મારવા નીચેનું બટન દબાવો!';
+}
+
+// 2. Gujarati GK Quiz
+const qs = [
+  {q:"ગુજરાતનું સૌથી ઊંચું પર્વત શિખર કયું છે?", o:["પાવાગઢ","ગિરનાર (ગોરખનાથ)","શેત્રુંજય","સાપુતારા"], a:1},
+  {q:"વિશ્વની સૌથી ઊંચી પ્રતિમા 'સ્ટેચ્યુ ઓફ યુનિટી' કઈ નદીના કિનારે છે?", o:["સાબરમતી","તાપી","નર્મદા","મહી"], a:2},
+  {q:"ભારતે પ્રથમ ક્રિકેટ વર્લ્ડ કપ કયા વર્ષમાં જીત્યો હતો?", o:["1983","2007","2011","1975"], a:0},
+  {q:"કચ્છનું 'ધોળાવીરા' કઈ પ્રાચીન સંસ્કૃતિનું નગર છે?", o:["મૌર્ય સંસ્કૃતિ","સિંધુ ખીણ (હડપ્પન)","ગુપ્ત સંસ્કૃતિ","વૈદિક સંસ્કૃતિ"], a:1},
+  {q:"સૂર્યમંડળનો સૌથી મોટો ગ્રહ કયો છે?", o:["મંગળ","શનિ","ગુરુ (Jupiter)","શુક્ર"], a:2}
+];
+let qi = 0;
+function loadQ(){
+  const cur = qs.at(qi % qs.length);
+  document.getElementById('qBox').innerHTML = '<h3 style="margin-bottom:14px;font-size:18px">' + cur.q + '</h3>' +
+    cur.o.map((opt, idx) => '<button class="qopt" onclick="ansQ(' + idx + ',' + cur.a + ')">' + (idx+1) + '. ' + opt + '</button>').join('');
+}
+function ansQ(sel, cor){
+  if(sel === cor){ alert('🎉 સાચો જવાબ! +25 Coins મળ્યા!'); addCoins(25); }
+  else { alert('❌ ખોટો જવાબ! સાચો જવાબ: ' + qs.at(qi % qs.length).o.at(cor)); }
+  qi++; loadQ();
+}
+loadQ();
+
+// 3. Spin & Win
+let deg = 0, spinning = false;
+function doSpin(){
+  if(spinning) return;
+  spinning = true;
+  const rewards =;
+  const won = rewards.at(Math.floor(Math.random() * rewards.length));
+  deg += 1440 + Math.floor(Math.random() * 360);
+  document.getElementById('wheel').style.transform = 'rotate(' + deg + 'deg)';
+  document.getElementById('sMsg').innerText = 'ચક્ર ફરી રહ્યું છે...';
+  setTimeout(() => {
+    spinning = false;
+    addCoins(won);
+    document.getElementById('sMsg').innerText = '🎊 અભિનંદન! તમે +' + won + ' Coins જીત્યા!';
+  }, 2050);
+}
+
+// 4. Memory Puzzle
+const icons = ['🏏','🏛️','🚀','🦁','🏏','🏛️','🚀','🦁'];
+let flipped = [], matched = 0;
+function initMem(){
+  flipped = []; matched = 0;
+  const shuf = icons.slice().sort(() => Math.random() - 0.5);
+  document.getElementById('mGrid').innerHTML = shuf.map((ic, i) =>
+    '<div class="mcard" data-ic="' + ic + '" onclick="flipC(this)">❓</div>'
+  ).join('');
+}
+function flipC(el){
+  if(flipped.length >= 2 || el.classList.contains('open')) return;
+  el.innerText = el.dataset.ic; el.classList.add('open'); flipped.push(el);
+  if(flipped.length === 2){
+    const c1 = flipped.at(0), c2 = flipped.at(1);
+    if(c1.dataset.ic === c2.dataset.ic){
+      matched += 2; flipped = [];
+      if(matched === icons.length){ setTimeout(() => { alert('🏆 પઝલ પૂરી! +50 Coins બોનસ!'); addCoins(50); }, 300); }
+    } else {
+      setTimeout(() => { c1.innerText = '❓'; c2.innerText = '❓'; c1.classList.remove('open'); c2.classList.remove('open'); flipped = []; }, 700);
+    }
+  }
+}
+initMem();
+
+// Reward Claim
+function openClaim(){
+  if(coins < 500){ alert('મફત Reward ક્લેમ કરવા માટે ઓછામાં ઓછા 500 Coins જરૂરી છે! (તમારી પાસે અત્યારે ' + coins + ' Coins છે)'); return; }
+  document.getElementById('clInfo').innerText = 'તમારી પાસે ' + coins + ' Coins છે! વિગત ભરીને રિવોર્ડ ક્લેમ કરો:';
+  document.getElementById('claimModal').style.display = 'flex';
+}
+function sendClaim(){
+  const nm = document.getElementById('uName').value.trim(), ph = document.getElementById('uPhone').value.trim();
+  if(!nm || !ph) return alert('નામ અને WhatsApp નંબર લખો!');
+  const msg = '🎁 સમયચક્ર Game Reward Claim!\nનામ: ' + nm + '\nમોબાઈલ: ' + ph + '\nકુલ Coins: ' + coins;
+  window.open('https://api.whatsapp.' + 'com/send?text=' + encodeURIComponent(msg));
+  document.getElementById('claimModal').style.display = 'none';
+}
+</script>
+</body>
+</html>
+<!-- COMPLETE -->
