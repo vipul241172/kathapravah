@@ -57,7 +57,6 @@
 </style>
 </head>
 <body>
-
 <header>
   <a href="index.html" class="logo">🎮 સમયચક્ર Games</a>
   <div class="wallet">👤 <span id="pName">Guest</span> • 🪙 <span id="coinVal">50</span> • <span id="rankVal">🥉 Bronze</span></div>
@@ -67,7 +66,6 @@
 <div class="wrap">
   <div id="game-top-ad" class="ad-safe-slot"></div>
 
-  <!-- Reward & Real Money Rate Box -->
   <div class="rew-card">
     <div style="flex:1;min-width:230px">
       <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
@@ -75,7 +73,7 @@
         <span id="pctTxt" style="color:#fde047">50 / 500</span>
       </div>
       <div class="pbar"><div id="pFill" class="pfill"></div></div>
-      <div class="rate-pill">💵 500 Coins = ₹1 Real Money | 1000 Coins = ₹3 Real Money (QR Scanner દ્વારા)</div>
+      <div class="rate-pill">💵 500 Coins = ₹1 | 1000 Coins = ₹3 | 1500 Coins = ₹5 | 2000 Coins = ₹7 (QR Scanner દ્વારા)</div>
     </div>
     <button class="claim-btn" onclick="openClaim()">🎁 Reward Claim કરો</button>
   </div>
@@ -101,13 +99,14 @@
 
   <div id="game-bottom-ad" class="ad-safe-slot" style="margin-top:20px"></div>
 </div>
+
 <!-- Virtual Account Setup Modal -->
 <div id="accModal" class="modal-bg">
   <div class="mbox">
     <h3 style="color:#10b981;margin-bottom:6px">👤 તમારું Virtual Game Account બનાવો</h3>
     <p style="font-size:12px;color:#cbd5e1;margin-bottom:6px">તમારા બધા Coins તમારા નામના વોલેટમાં સુરક્ષિત રહેશે (+50 Welcome Bonus!)</p>
     <div style="background:#0f172a;border:1px solid #facc15;padding:8px;border-radius:10px;font-size:12px;color:#fde047;font-weight:700">
-      💵 500 Coins = ₹1 Real Money<br>💵 1000 Coins = ₹3 Real Money (QR Scanner થી)
+      💵 500 Coins = ₹1 | 1000 Coins = ₹3 | 1500 Coins = ₹5 | 2000 Coins = ₹7
     </div>
     <input type="text" id="newPlayerName" placeholder="તમારું નામ લખો (દા.ત. Vipul)">
     <button class="abtn" style="width:100%;margin:12px 0 0;background:#10b981" onclick="saveAccount()">🚀 એકાઉન્ટ બનાવો અને રમો</button>
@@ -126,15 +125,18 @@
   </div>
 </div>
 
-<!-- Reward Claim Modal with QR Code Upload -->
+<!-- Reward Claim Modal -->
 <div id="claimModal" class="modal-bg">
   <div class="mbox">
     <h3 style="color:#fde047;margin-bottom:6px">🎉 Real Money Reward ક્લેમ</h3>
-    <p id="clInfo" style="font-size:12px;color:#6ee7b7;font-weight:700"></p>
-    <select id="rewTier">
-      <option value="500 Coins = ₹1 Real Money">500 Coins ➔ ₹1 Real Money</option>
-      <option value="1000 Coins = ₹3 Real Money">1000 Coins ➔ ₹3 Real Money</option>
+    <p id="clInfo" style="font-size:13px;color:#6ee7b7;font-weight:700"></p>
+    <select id="rewTier" onchange="updRemPreview()">
+      <option value="500">500 Coins ➔ ₹1 Real Money</option>
+      <option value="1000">1000 Coins ➔ ₹3 Real Money</option>
+      <option value="1500">1500 Coins ➔ ₹5 Real Money</option>
+      <option value="2000">2000 Coins ➔ ₹7 Real Money</option>
     </select>
+    <p id="remPreview" style="font-size:12px;color:#38bdf8;font-weight:700;margin-top:6px"></p>
     <input type="text" id="uName" placeholder="તમારું પૂરું નામ લખો">
     <input type="tel" id="uPhone" placeholder="તમારો WhatsApp નંબર લખો">
     <label style="display:block;text-align:left;font-size:12px;color:#fde047;margin-top:10px">📷 તમારો Payment QR Code (Scanner) ફોટો અપલોડ કરો:</label>
@@ -149,7 +151,6 @@
   <a href="about.html">About Us</a> • <a href="privacy.html">Privacy Policy</a> • <a href="disclaimer.html">Disclaimer</a> • <a href="contact.html">Contact</a>
   <br><br>© 2026 સમયચક્ર (SamayChakra). All Rights Reserved.
 </footer>
-
 <script>
 const SIX_HRS = 6 * 60 * 60 * 1000;
 let player = localStorage.getItem('sc_player') || '';
@@ -186,6 +187,7 @@ function updWallet(){
   document.getElementById('rankVal').innerText = rk;
 }
 updWallet();
+
 const games = [
   {id:'cric', cat:'sports', lim:3, icon:'🏏', bg:'linear-gradient(135deg,#065f46,#0f172a)', tag:'SPORTS • +20 Coins', title:'Super Over Cricket', desc:'1 થી 6 રન પસંદ કરો — બોલર સાથે મેચ થાય તો +20 Coins!'},
   {id:'quiz', cat:'quiz', lim:3, icon:'🧠', bg:'linear-gradient(135deg,#581c87,#0f172a)', tag:'QUIZ • +20 / -10', title:'ગુજરાતી KBC ક્વિઝ (10 Qs)', desc:'દર વખતે ૧૦ નવા પ્રશ્નો! સાચા પર +20, ખોટા પર -10 Coins.'},
@@ -222,21 +224,14 @@ fltG('all', document.querySelector('.gtab.on'));
 function showMissions(){
   const mLocked = state.misLockUntil > Date.now();
   let mBtn = '';
-  if(mLocked){
-    mBtn = '<span style="color:#f87171;font-size:12px;font-weight:700">🔒 ' + fmtLeft(state.misLockUntil) + ' પછી ખુલશે</span>';
-  } else if(state.misActive){
-    mBtn = '<span style="color:#fde047;font-size:12px;font-weight:700">🎮 ચાલુ છે (' + state.misPlayed + '/3 ગેમ રમાઈ)</span>';
-  } else {
-    mBtn = '<button class="play-now" style="width:auto;padding:8px 14px" onclick="activateMis()">✅ OK & Start (3 Games)</button>';
-  }
+  if(mLocked) mBtn = '<span style="color:#f87171;font-size:12px;font-weight:700">🔒 ' + fmtLeft(state.misLockUntil) + ' પછી ખુલશે</span>';
+  else if(state.misActive) mBtn = '<span style="color:#fde047;font-size:12px;font-weight:700">🎮 ચાલુ છે (' + state.misPlayed + '/3 ગેમ રમાઈ)</span>';
+  else mBtn = '<button class="play-now" style="width:auto;padding:8px 14px" onclick="activateMis()">✅ OK & Start (3 Games)</button>';
 
   const adLocked = state.adLockUntil > Date.now();
   let adBtn = '';
-  if(adLocked){
-    adBtn = '<span style="color:#f87171;font-size:12px;font-weight:700">🔒 ' + fmtLeft(state.adLockUntil) + ' પછી ખુલશે</span>';
-  } else {
-    adBtn = '<button class="play-now" style="width:auto;padding:8px 14px;background:#3b82f6" onclick="watchAd()">📺 Ad જુઓ (' + (3 - state.adCount) + '/3 બાકી)</button>';
-  }
+  if(adLocked) adBtn = '<span style="color:#f87171;font-size:12px;font-weight:700">🔒 ' + fmtLeft(state.adLockUntil) + ' પછી ખુલશે</span>';
+  else adBtn = '<button class="play-now" style="width:auto;padding:8px 14px;background:#3b82f6" onclick="watchAd()">📺 Ad જુઓ (' + (3 - state.adCount) + '/3 બાકી)</button>';
 
   document.getElementById('mBox').innerHTML =
     '<div class="m-row"><div><b>🎯 આજે કોઈ પણ 3 Game રમો</b><br><small style="color:#94a3b8">OK દબાવ્યા પછી 3 ગેમ રમવા મળશે, ત્યારબાદ 6 કલાક લોક રહેશે.</small></div><div>' + mBtn + '</div></div>' +
@@ -256,10 +251,8 @@ function watchAd(){
   const iv = setInterval(() => {
     sec--; document.getElementById('adSec').innerText = sec + 's';
     if(sec <= 0){
-      clearInterval(iv);
-      document.getElementById('adModal').style.display = 'none';
-      state.adCount++;
-      if(state.adCount >= 3) state.adLockUntil = Date.now() + SIX_HRS;
+      clearInterval(iv); document.getElementById('adModal').style.display = 'none';
+      state.adCount++; if(state.adCount >= 3) state.adLockUntil = Date.now() + SIX_HRS;
       saveState(); addCoins(20); showMissions();
       alert('🎉 જાહેરાત પૂરી! તમારા વોલેટમાં +20 Coins જમા થયા!');
     }
@@ -272,3 +265,192 @@ function closeGame(){
   document.getElementById('stBody').innerHTML = '';
   fltG('all', document.querySelector('.gtab'));
 }
+function startG(id, lim){
+  if(state.misLockUntil > Date.now()){ alert('⏳ ૩ ગેમની લિમિટ પૂરી થઈ ગઈ છે! ' + fmtLeft(state.misLockUntil) + ' પછી ફરી રમજો.'); return; }
+  if((state[id]||0) >= lim){ alert('⏳ આ ગેમની લિમિટ પૂરી થઈ ગઈ છે! 6 કલાક પછી ફરી રમજો.'); return; }
+
+  state[id] = (state[id]||0) + 1;
+  if(state.misActive){
+    state.misPlayed++;
+    if(state.misPlayed >= 3){ state.misActive = false; state.misLockUntil = Date.now() + SIX_HRS; }
+  }
+  saveState();
+  clearInterval(loopId); clearInterval(gameTimer);
+  const ar = document.getElementById('arena'), bd = document.getElementById('stBody');
+  ar.style.display = 'block'; ar.scrollIntoView({behavior:'smooth'});
+
+  if(id === 'cric'){
+    document.getElementById('stTitle').innerText = '🏏 Super Over Cricket';
+    let r = 0, b = 6, selRun = null;
+    const nums = new Array(1, 2, 3, 4, 5, 6);
+    bd.innerHTML = '<div style="font-size:22px;font-weight:800;color:#fde047;margin:8px 0" id="cSc">રન: 0 | બોલ: 6 બાકી</div>' +
+      '<p style="font-size:13px;color:#cbd5e1;margin-bottom:8px">1 થી 6 માંથી તમારો રન પસંદ કરો:</p>' +
+      '<div id="runBtns">' + nums.map(n => '<button class="run-btn" onclick="pickRun(' + n + ',this)">' + n + '</button>').join('') + '</div>' +
+      '<p id="cMs" style="color:#6ee7b7;margin:10px 0;font-weight:700">રન પસંદ કરીને Hit Shot દબાવો!</p>' +
+      '<button id="hBtn" class="abtn" onclick="hitB()">🏏 Hit Shot</button>';
+    window.pickRun = (n, btn) => { selRun = n; document.querySelectorAll('.run-btn').forEach(x => x.classList.remove('sel')); btn.classList.add('sel'); };
+    window.hitB = () => {
+      if(b <= 0) return;
+      if(!selRun){ alert('પહેલા 1 થી 6 માંથી કોઈ એક રન પસંદ કરો!'); return; }
+      b--;
+      const bowl = Math.floor(Math.random()*6) + 1;
+      if(selRun === bowl){ r += selRun; addCoins(20); document.getElementById('cMs').innerText = '🎉 MATCHED (' + selRun + ')! +20 Coins!'; }
+      else { document.getElementById('cMs').innerText = '❌ મિસ! તમે ' + selRun + ' પસંદ કર્યા, બોલરે ' + bowl + ' ફેંક્યા.'; }
+      document.getElementById('cSc').innerText = 'રન: ' + r + ' | બોલ: ' + b + ' બાકી';
+      if(b === 0) document.getElementById('hBtn').disabled = true;
+    };
+  }
+  else if(id === 'quiz'){
+    document.getElementById('stTitle').innerText = '🧠 ગુજરાતી ક્વિઝ (10 Questions)';
+    const bank = [
+      {q:"ગુજરાતનું સૌથી ઊંચું પર્વત શિખર કયું છે?", o:["પાવાગઢ","ગિરનાર (ગોરખનાથ)","શેત્રુંજય","સાપુતારા"], a:1},
+      {q:"સ્ટેચ્યુ ઓફ યુનિટી કઈ નદીના કિનારે છે?", o:["સાબરમતી","તાપી","નર્મદા","મહી"], a:2},
+      {q:"ભારતે પ્રથમ ક્રિકેટ વર્લ્ડ કપ ક્યારે જીત્યો?", o:["1983","2007","2011","1975"], a:0},
+      {q:"કચ્છનું ધોળાવીરા કઈ સંસ્કૃતિનું નગર છે?", o:["મૌર્ય","સિંધુ ખીણ (હડપ્પન)","ગુપ્ત","વૈદિક"], a:1},
+      {q:"ગુજરાતની સૌથી લાંબી નદી કઈ છે?", o:["નર્મદા","સાબરમતી","મહી","ભાદર"], a:1},
+      {q:"એશિયાટિક સિંહ સમગ્ર વિશ્વમાં ફક્ત ક્યાં જોવા મળે છે?", o:["કાઝીરંગા","ગીર (ગુજરાત)","સુંદરવન","જિમ કોર્બેટ"], a:1},
+      {q:"સૂર્યમંડળનો સૌથી મોટો ગ્રહ કયો છે?", o:["મંગળ","શનિ","ગુરુ (Jupiter)","શુક્ર"], a:2},
+      {q:"ગુજરાત રાજ્યની સ્થાપના ક્યારે થઈ હતી?", o:["15 ઓગસ્ટ 1947","1 મે 1960","26 જાન્યુઆરી 1950","2 ઓક્ટોબર 1962"], a:1},
+      {q:"વિશ્વનું સૌથી મોટું ક્રિકેટ સ્ટેડિયમ ક્યાં આવેલું છે?", o:["મેલબોર્ન","લોર્ડ્સ","અમદાવાદ","કોલકાતા"], a:2},
+      {q:"ISRO નું મુખ્ય મથક કયા શહેરમાં આવેલું છે?", o:["મુંબઈ","બેંગલુરુ","ચેન્નાઈ","હૈદરાબાદ"], a:1},
+      {q:"અડાલજની વાવ કોણે બંધાવી હતી?", o:["રાણી ઉદયમતી","રાણી રૂડાબાઈ","મીનળદેવી","રાણી ભાનુમતી"], a:1},
+      {q:"કમ્પ્યુટરનું મગજ કોને કહેવામાં આવે છે?", o:["RAM","CPU","Hard Disk","Monitor"], a:1}
+    ];
+    const roundQs = bank.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+    let qi = 0;
+    window.rQ = () => {
+      if(qi >= roundQs.length){ bd.innerHTML = '<h3 style="color:#10b981;margin:14px 0">🏆 ૧૦ પ્રશ્નો પૂરા! બેલેન્સ: ' + coins + ' Coins</h3>'; return; }
+      const c = roundQs.at(qi);
+      bd.innerHTML = '<p style="color:#38bdf8;font-size:12px;margin-bottom:6px">પ્રશ્ન ' + (qi+1) + ' / 10 (સાચો: +20 | ખોટો: -10 Coins)</p><h3 style="margin-bottom:12px">' + c.q + '</h3>' +
+        c.o.map((opt, idx) => '<button class="qopt" onclick="aQ(' + idx + ',' + c.a + ')">' + (idx+1) + '. ' + opt + '</button>').join('');
+    };
+    window.aQ = (s, a) => {
+      if(s === a){ addCoins(20); alert('🎉 સાચો જવાબ! +20 Coins!'); }
+      else { addCoins(-10); alert('❌ ખોટો જવાબ! -10 Coins કપાયા!'); }
+      qi++; rQ();
+    };
+    rQ();
+  }
+  else if(id === 'spin'){
+    document.getElementById('stTitle').innerText = '🎡 Lucky Spin (Max 20 Coins)';
+    bd.innerHTML = '<div id="whl" style="width:140px;height:140px;margin:12px auto;border-radius:50%;border:5px solid #facc15;background:conic-gradient(#ef4444 0 90deg,#10b981 90deg 180deg,#3b82f6 180deg 270deg,#f59e0b 270deg 360deg);display:flex;align-items:center;justify-content:center;font-size:28px;transition:transform 2s">🎁</div><p id="spM" style="color:#fde047;margin:8px 0"></p><button id="spBtn" class="abtn" style="background:#ec4899" onclick="spRun()">🎡 Spin કરો</button>';
+    let dg = 0, spun = false;
+    window.spRun = () => {
+      if(spun) return; spun = true; document.getElementById('spBtn').disabled = true;
+      const rw = new Array(5, 10, 15, 20);
+      const w = rw.at(Math.floor(Math.random()*rw.length));
+      dg += 1440 + Math.floor(Math.random()*360);
+      document.getElementById('whl').style.transform = 'rotate(' + dg + 'deg)';
+      setTimeout(() => { addCoins(w); document.getElementById('spM').innerText = '🎊 તમે +' + w + ' Coins જીત્યા!'; }, 2050);
+    };
+  }
+  else if(id === 'mem'){
+    document.getElementById('stTitle').innerText = '🧩 Memory Card Match';
+    const ic = new Array('🏏','🏛️','🚀','🦁','🏏','🏛️','🚀','🦁').sort(() => Math.random()-0.5);
+    bd.innerHTML = '<p style="font-size:12px;color:#f87171">ખોટી જોડી ખોલવા પર -5 Coins કપાશે!</p><div class="mgrid">' + ic.map(x => '<div class="mcard" data-x="' + x + '" onclick="flp(this)">❓</div>').join('') + '</div>';
+    let fl = [], mt = 0;
+    window.flp = el => {
+      if(fl.length >= 2 || el.classList.contains('open')) return;
+      el.innerText = el.dataset.x; el.classList.add('open'); fl.push(el);
+      if(fl.length === 2){
+        const a = fl.at(0), b = fl.at(1);
+        if(a.dataset.x === b.dataset.x){ mt += 2; fl = []; if(mt === 8){ alert('🏆 પઝલ પૂરી! +50 Coins!'); addCoins(50); } }
+        else { addCoins(-5); setTimeout(() => { a.innerText='❓'; b.innerText='❓'; a.classList.remove('open'); b.classList.remove('open'); fl=[]; }, 650); }
+      }
+    };
+  }
+  else if(id === 'snake'){
+    const rnd = state.snake;
+    document.getElementById('stTitle').innerText = '🐍 Neon Snake (રાઉન્ડ ' + rnd + '/3 • 1 Min)';
+    let tLeft = 60;
+    bd.innerHTML = '<p style="color:#fde047;font-weight:800;margin-bottom:6px">⏱️ બાકી સમય: <span id="snkT">60</span>s (દરેક ફળ = +1 Coin)</p><canvas id="snkC" width="300" height="300"></canvas><div style="margin-top:8px"><button class="abtn" style="padding:8px 14px" onclick="sDir(0,-1)">⬆️</button><br><button class="abtn" style="padding:8px 14px" onclick="sDir(-1,0)">⬅️</button><button class="abtn" style="padding:8px 14px" onclick="sDir(0,1)">⬇️</button><button class="abtn" style="padding:8px 14px" onclick="sDir(1,0)">➡️</button></div>';
+    gameTimer = setInterval(() => {
+      tLeft--; const el = document.getElementById('snkT'); if(el) el.innerText = tLeft;
+      if(tLeft <= 0){ clearInterval(loopId); clearInterval(gameTimer); alert('⏱️ ૧ મિનિટ પૂરી! બાકી રાઉન્ડ: ' + (3 - rnd)); closeGame(); }
+    }, 1000);
+    const cv = document.getElementById('snkC'), ctx = cv.getContext('2d');
+    let sn = [{x:150,y:150}], dx = 15, dy = 0, fx = 90, fy = 90;
+    window.sDir = (x, y) => { if(x*15 !== -dx) dx = x*15; if(y*15 !== -dy) dy = y*15; };
+    loopId = setInterval(() => {
+      const head = {x: (sn.at(0).x + dx + 300) % 300, y: (sn.at(0).y + dy + 300) % 300};
+      sn.unshift(head);
+      if(head.x === fx && head.y === fy){ addCoins(1); fx = Math.floor(Math.random()*20)*15; fy = Math.floor(Math.random()*20)*15; }
+      else sn.pop();
+      ctx.fillStyle = '#090d16'; ctx.fillRect(0,0,300,300);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(fx,fy,14,14);
+      ctx.fillStyle = '#10b981'; sn.forEach(p => ctx.fillRect(p.x,p.y,14,14));
+    }, 150);
+  }
+  else if(id === 'brick'){
+    const rnd = state.brick;
+    let tLeft = rnd * 60;
+    document.getElementById('stTitle').innerText = '🧱 Brick Breaker (રાઉન્ડ ' + rnd + '/3 • ' + rnd + ' Min)';
+    bd.innerHTML = '<p style="color:#fde047;font-weight:800;margin-bottom:6px">⏱️ સમય: <span id="brkT">' + tLeft + '</span>s (3 રાઉન્ડ પૂરા થતાં +20 Coins)</p><canvas id="brkC" width="300" height="260"></canvas>';
+    gameTimer = setInterval(() => {
+      tLeft--; const el = document.getElementById('brkT'); if(el) el.innerText = tLeft;
+      if(tLeft <= 0){
+        clearInterval(loopId); clearInterval(gameTimer);
+        if(rnd === 3){ addCoins(20); alert('🎉 ત્રણેય રાઉન્ડ પૂરા! +20 Coins બોનસ મળ્યા!'); }
+        else { alert('⏱️ રાઉન્ડ ' + rnd + ' પૂરો! હજુ ' + (3 - rnd) + ' રાઉન્ડ બાકી છે.'); }
+        closeGame();
+      }
+    }, 1000);
+    const cv = document.getElementById('brkC'), ctx = cv.getContext('2d');
+    let px = 115, bx = 150, by = 200, vx = 3, vy = -3, brks = [];
+    for(let r=0;r<3;r++) for(let c=0;c<5;c++) brks.push({x:c*58+8,y:r*22+20,st:1});
+    cv.onmousemove = e => { const r = cv.getBoundingClientRect(); px = Math.max(0, Math.min(230, e.clientX - r.left - 35)); };
+    cv.ontouchmove = e => { const r = cv.getBoundingClientRect(); px = Math.max(0, Math.min(230, e.touches.item(0).clientX - r.left - 35)); };
+    loopId = setInterval(() => {
+      bx += vx; by += vy;
+      if(bx < 6 || bx > 294) vx = -vx;
+      if(by < 6) vy = -vy;
+      if(by > 235 && bx > px && bx < px+70) vy = -Math.abs(vy);
+      if(by > 260){ by = 180; vy = -3; }
+      brks.forEach(b => { if(b.st && bx > b.x && bx < b.x+52 && by > b.y && by < b.y+16){ b.st = 0; vy = -vy; } });
+      if(brks.every(b => !b.st)) brks.forEach(b => b.st = 1);
+      ctx.fillStyle = '#090d16'; ctx.fillRect(0,0,300,260);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(px,242,70,10);
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(bx,by,6,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#f97316'; brks.forEach(b => { if(b.st) ctx.fillRect(b.x,b.y,52,16); });
+    }, 20);
+  }
+}
+
+function prevQR(inp){
+  if(inp.files && inp.files.item(0)){
+    const img = document.getElementById('qrPrev');
+    img.src = URL.createObjectURL(inp.files.item(0)); img.style.display = 'block';
+  }
+}
+function updRemPreview(){
+  const cost = Number(document.getElementById('rewTier').value);
+  const rem = coins - cost;
+  const el = document.getElementById('remPreview');
+  if(rem < 0){ el.innerText = '⚠️ આ વિકલ્પ માટે હજુ ' + Math.abs(rem) + ' Coins ખૂટે છે!'; el.style.color = '#f87171'; }
+  else { el.innerText = '✅ ક્લેમ કર્યા પછી વોલેટમાં બાકી રહેશે: ' + rem + ' Coins'; el.style.color = '#38bdf8'; }
+}
+function openClaim(){
+  if(coins < 500){ alert('Real Money Claim કરવા માટે ઓછામાં ઓછા 500 Coins (₹1) જરૂરી છે! તમારી પાસે ' + coins + ' Coins છે.'); return; }
+  document.getElementById('uName').value = player;
+  document.getElementById('clInfo').innerText = 'હાલનું વોલેટ બેલેન્સ: ' + coins + ' Coins';
+  Array.from(document.getElementById('rewTier').options).forEach(opt => { opt.disabled = coins < Number(opt.value); });
+  document.getElementById('rewTier').value = "500"; updRemPreview();
+  document.getElementById('claimModal').style.display = 'flex';
+}
+function sendClaim(){
+  const nm = document.getElementById('uName').value.trim(), ph = document.getElementById('uPhone').value.trim();
+  const cost = Number(document.getElementById('rewTier').value);
+  const label = document.getElementById('rewTier').selectedOptions.item(0).text;
+  if(coins < cost) return alert('તમારા વોલેટમાં પૂરતા Coins નથી!');
+  if(!nm || !ph) return alert('નામ અને WhatsApp નંબર લખો!');
+  if(!document.getElementById('qrFile').files.length) return alert('કૃપા કરીને તમારો Payment QR Code ફોટો પસંદ કરો!');
+  addCoins(-cost);
+  const msg = '🎁 સમયચક્ર Real Money Claim!\nપ્લેયર: ' + nm + '\nWhatsApp: ' + ph + '\nક્લેમ: ' + label + '\nકપાયેલા Coins: -' + cost + '\nબાકી બેલેન્સ: ' + coins + ' Coins\n(મેં મારો QR Code ફોટો અહીં અટેચ કર્યો છે)';
+  window.open('https://api.whatsapp.' + 'com/send?text=' + encodeURIComponent(msg));
+  document.getElementById('claimModal').style.display = 'none';
+  alert('✅ તમારો ક્લેમ સબમિટ થઈ ગયો! ' + cost + ' Coins વોલેટમાંથી બાદ થઈ ગયા છે અને બાકી બેલેન્સ ' + coins + ' Coins છે.');
+}
+</script>
+</body>
+</html>
+<!-- COMPLETE -->
