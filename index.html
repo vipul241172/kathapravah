@@ -9,6 +9,20 @@
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
  .audio-tab{
+  .game-tab{
+  background:linear-gradient(135deg,#06b6d4,#10b981,#3b82f6) !important;
+  color:#fff !important;
+  border:2px solid #fde047 !important;
+  box-shadow:0 0 18px rgba(6,182,212,0.75);
+  animation:gameGlow 1.6s infinite alternate;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+@keyframes gameGlow{
+  0%{transform:scale(1);box-shadow:0 0 14px rgba(6,182,212,0.7)}
+  100%{transform:scale(1.06);box-shadow:0 0 24px rgba(16,185,129,0.95)}
+}
   background:linear-gradient(135deg,#7c3aed,#ec4899,#f59e0b) !important;
   color:#fff !important;
   border:2px solid #fde047 !important;
@@ -79,14 +93,16 @@
   <h1>ઇતિહાસ, રહસ્ય અને વિજ્ઞાનની દુનિયા</h1>
   <p class="hero-sub">ક્લિક કરો અને Play બટન દબાવો અથવા Voice પર ક્લિક કરીને સાંભળો</p>
   <div class="cats">
-    <a href="cricket.html" class="cbtn cric-btn">🏏 Cricket Live & News <span style="background:#ef4444;font-size:10px;padding:2px 6px;border-radius:8px">LIVE</span></a>
-    <button class="cbtn on" onclick="flt('all',this)">✨ Home</button>
-    <button class="cbtn" onclick="flt('news',this)">📰 સમાચાર</button>
-    <button class="cbtn" onclick="flt('horror',this)">👻 રહસ્યમય વાર્તાઓ</button>
-    <button class="cbtn" onclick="flt('history',this)">🏛️ ઇતિહાસ</button>
-    <button class="cbtn" onclick="flt('tech',this)">🚀 ટેકનોલોજી</button>
-    <a href="audio.html" class="cbtn audio-tab">🎧 Audio Stories <span style="background:#10b981;color:#fff;font-size:10px;padding:2px 6px;border-radius:10px">LISTEN</span></a>
-  </div>
+  <a href="cricket.html" class="cbtn cric-btn">🏏 Cricket Live <span style="background:#ef4444;font-size:10px;padding:2px 6px;border-radius:8px">LIVE</span></a>
+  <button class="cbtn on" onclick="flt('all',this)">✨ બધુજ અહિયાં</button>
+  <button class="cbtn" onclick="flt('news',this)">📰 સમાચાર</button>
+  <a href="cricket.html" class="cbtn cric-news-tab">⚡ Cricket Latest News</a>
+  <a href="audio.html" class="cbtn audio-tab">🎧 Audio Stories <span style="background:#10b981;color:#fff;font-size:10px;padding:2px 6px;border-radius:10px">LISTEN</span></a>
+  <a href="games.html" class="cbtn game-tab">🎮 Games <span style="background:#ef4444;color:#fff;font-size:10px;padding:2px 6px;border-radius:10px">PLAY</span></a>
+  <button class="cbtn" onclick="flt('janvajevu',this)">💡 જાણવા જેવું</button>
+  <button class="cbtn" onclick="flt('history',this)">🏛️ ઇતિહાસ</button>
+  <button class="cbtn" onclick="flt('tech',this)">🚀 ટેકનોલોજી</button>
+</div>
 </section>
 
 <main class="grid" id="grid"></main>
@@ -138,9 +154,11 @@ function flt(c, b){
   currentCat = c;
   document.querySelectorAll('.cbtn').forEach(function(x){ x.classList.remove('on'); });
   if(b) b.classList.add('on');
-  render(c === 'all' ? allStories : allStories.filter(function(x){ return x.category === c; }));
+  render(c === 'all' ? allStories : allStories.filter(function(x){
+    if(c === 'janvajevu') return x.category === 'janvajevu' || x.category === 'horror';
+    return x.category === c;
+  }));
 }
-
 render(allStories);
 
 fetch("stories.json?t=" + Date.now()).then(function(r){ return r.json(); }).then(function(cloud){
