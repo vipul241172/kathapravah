@@ -300,8 +300,8 @@ function startG(id, lim){
       if(b === 0) document.getElementById('hBtn').disabled = true;
     };
   }
-  else if(id === 'quiz'){
-    document.getElementById('stTitle').innerText = '🧠 ગુજરાતી ક્વિઝ (10 Questions)';
+    else if(id === 'quiz'){
+    document.getElementById('stTitle').innerText = '🧠 ગુજરાતી ક્વિઝ (10 Questions • 5 Min)';
     const bank = [
       {q:"ગુજરાતનું સૌથી ઊંચું પર્વત શિખર કયું છે?", o:["પાવાગઢ","ગિરનાર (ગોરખનાથ)","શેત્રુંજય","સાપુતારા"], a:1},
       {q:"સ્ટેચ્યુ ઓફ યુનિટી કઈ નદીના કિનારે છે?", o:["સાબરમતી","તાપી","નર્મદા","મહી"], a:2},
@@ -317,14 +317,35 @@ function startG(id, lim){
       {q:"કમ્પ્યુટરનું મગજ કોને કહેવામાં આવે છે?", o:["RAM","CPU","Hard Disk","Monitor"], a:1}
     ];
     const roundQs = bank.slice().sort(() => Math.random() - 0.5).slice(0, 10);
-    let qi = 0;
+    let qi = 0, qSec = 300; // 5 Minutes = 300 Seconds
+
+    gameTimer = setInterval(() => {
+      qSec--;
+      const m = Math.floor(qSec / 60), s = qSec % 60;
+      const tEl = document.getElementById('qzTimer');
+      if(tEl) tEl.innerText = m + ':' + (s < 10 ? '0' : '') + s;
+      if(qSec <= 0){
+        clearInterval(gameTimer);
+        bd.innerHTML = '<h3 style="color:#f87171;margin:14px 0">⏳ સમય પૂરો (5 Minutes Over)!</h3><p>તમે ' + qi + ' / 10 પ્રશ્નો પૂરા કર્યા. હાલનું બેલેન્સ: <b>' + coins + ' Coins</b></p>';
+      }
+    }, 1000);
+
     window.rQ = () => {
-      if(qi >= roundQs.length){ bd.innerHTML = '<h3 style="color:#10b981;margin:14px 0">🏆 ૧૦ પ્રશ્નો પૂરા! બેલેન્સ: ' + coins + ' Coins</h3>'; return; }
+      if(qi >= roundQs.length){
+        clearInterval(gameTimer);
+        bd.innerHTML = '<h3 style="color:#10b981;margin:14px 0">🏆 અભિનંદન! ૫ મિનિટમાં ૧૦ પ્રશ્નો પૂરા થયા!</h3><p>તમારું હાલનું બેલેન્સ: <b>' + coins + ' Coins</b></p>';
+        return;
+      }
       const c = roundQs.at(qi);
-      bd.innerHTML = '<p style="color:#38bdf8;font-size:12px;margin-bottom:6px">પ્રશ્ન ' + (qi+1) + ' / 10 (સાચો: +20 | ખોટો: -10 Coins)</p><h3 style="margin-bottom:12px">' + c.q + '</h3>' +
+      const m = Math.floor(qSec / 60), s = qSec % 60;
+      bd.innerHTML = '<div style="display:flex;justify-content:space-between;background:#0f172a;padding:8px 14px;border-radius:10px;margin-bottom:10px;font-size:13px;font-weight:800">' +
+        '<span style="color:#38bdf8">પ્રશ્ન ' + (qi+1) + ' / 10</span>' +
+        '<span style="color:#fde047">⏱️ બાકી સમય: <span id="qzTimer">' + m + ':' + (s < 10 ? '0' : '') + s + '</span></span>' +
+        '</div><h3 style="margin-bottom:12px">' + c.q + '</h3>' +
         c.o.map((opt, idx) => '<button class="qopt" onclick="aQ(' + idx + ',' + c.a + ')">' + (idx+1) + '. ' + opt + '</button>').join('');
     };
     window.aQ = (s, a) => {
+      if(qSec <= 0) return;
       if(s === a){ addCoins(20); alert('🎉 સાચો જવાબ! +20 Coins!'); }
       else { addCoins(-10); alert('❌ ખોટો જવાબ! -10 Coins કપાયા!'); }
       qi++; rQ();
