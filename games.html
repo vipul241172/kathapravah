@@ -3,55 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎮 Games રમો અને મફત Reward જીતો - સમયચક્ર</title>
+<title>🎮 સમયચક્ર Games - Play & Win Rewards</title>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Noto Sans Gujarati',sans-serif;background:#060913;color:#fff;min-height:100vh;display:flex;flex-direction:column}
-  header{background:rgba(10,15,28,0.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:8px}
-  .logo{font-size:20px;font-weight:800;color:#10b981;text-decoration:none}
-  .wallet{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1e1b4b,#312e81);border:1px solid #facc15;padding:6px 14px;border-radius:22px;font-size:13px;font-weight:800;color:#fde047}
+  header{background:rgba(10,15,28,0.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:8px}
+  .logo{font-size:19px;font-weight:800;color:#10b981;text-decoration:none}
+  .wallet{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1e1b4b,#312e81);border:1px solid #facc15;padding:6px 14px;border-radius:22px;font-size:12px;font-weight:800;color:#fde047}
   .back{background:#1e293b;color:#fff;text-decoration:none;padding:7px 13px;border-radius:10px;font-size:13px;font-weight:700}
 
   .wrap{max-width:980px;margin:18px auto;padding:0 16px;width:100%;flex:1}
   .ad-safe-slot{min-height:12px;margin:0 auto 16px;text-align:center}
 
-  /* Reward & Rank Progress Card */
   .rew-card{background:linear-gradient(135deg,#111827,#1e293b);border:1px solid rgba(250,204,21,0.35);border-radius:16px;padding:14px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
   .pbar{width:100%;height:10px;background:#0f172a;border-radius:10px;overflow:hidden;margin-top:6px}
   .pfill{height:100%;background:linear-gradient(90deg,#f59e0b,#10b981);width:0%;transition:width 0.4s}
-  .claim-btn{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border:0;padding:9px 16px;border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;animation:pulse 1.5s infinite}
-  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .claim-btn{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border:0;padding:9px 16px;border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
 
-  /* Category & Mission Tabs */
   .gtabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
-  .gtab{background:#111827;color:#cbd5e1;border:1px solid rgba(255,255,255,0.12);padding:9px 14px;border-radius:14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:0.25s}
-  .gtab.on{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border-color:#fde047;box-shadow:0 6px 18px rgba(16,185,129,0.4)}
+  .gtab{background:#111827;color:#cbd5e1;border:1px solid rgba(255,255,255,0.12);padding:9px 14px;border-radius:14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .gtab.on{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border-color:#fde047}
 
-  /* Sandesh Style Game Cards Grid */
-  .g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:20px}
-  .g-card{background:linear-gradient(145deg,#111827,#1e293b);border:1px solid rgba(255,255,255,0.1);border-radius:16px;overflow:hidden;transition:0.3s;display:flex;flex-direction:column}
-  .g-card:hover{transform:translateY(-4px);border-color:#10b981}
-  .g-top{height:110px;display:flex;align-items:center;justify-content:center;font-size:46px;position:relative}
-  .g-tag{position:absolute;top:8px;left:8px;background:rgba(0,0,0,0.65);color:#fde047;font-size:10px;font-weight:700;padding:3px 8px;border-radius:8px}
+  .g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:16px;margin-bottom:20px}
+  .g-card{background:linear-gradient(145deg,#111827,#1e293b);border:1px solid rgba(255,255,255,0.1);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .g-top{height:105px;display:flex;align-items:center;justify-content:center;font-size:44px;position:relative}
+  .g-tag{position:absolute;top:8px;left:8px;background:rgba(0,0,0,0.7);color:#fde047;font-size:10px;font-weight:700;padding:3px 8px;border-radius:8px}
+  .g-lim{position:absolute;top:8px;right:8px;background:rgba(56,189,248,0.2);border:1px solid #38bdf8;color:#38bdf8;font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px}
   .g-body{padding:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
   .g-body h3{font-size:16px;font-weight:800;margin-bottom:4px}
   .g-body p{font-size:12px;color:#94a3b8;margin-bottom:10px}
   .play-now{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:0;width:100%;padding:9px;border-radius:10px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+  .play-now:disabled{background:#334155;color:#94a3b8;cursor:not-allowed}
 
-  /* Active Game Arena */
-  .arena{background:rgba(17,24,39,0.94);border:1px solid #10b981;border-radius:20px;padding:22px;text-align:center;box-shadow:0 15px 35px rgba(0,0,0,0.5);margin-bottom:20px;display:none}
+  .arena{background:rgba(17,24,39,0.96);border:1px solid #10b981;border-radius:20px;padding:22px;text-align:center;margin-bottom:20px;display:none}
   .abtn{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:0;padding:11px 22px;border-radius:12px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;margin:5px}
+  .run-btn{background:#1e293b;color:#fff;border:2px solid #38bdf8;width:46px;height:46px;border-radius:12px;font-size:18px;font-weight:800;cursor:pointer;margin:4px}
+  .run-btn.sel{background:#f59e0b;color:#000;border-color:#fff;transform:scale(1.1)}
   .qopt{display:block;width:100%;max-width:460px;margin:8px auto;background:#1e293b;color:#fff;border:1px solid #334155;padding:11px;border-radius:10px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
   .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:320px;margin:14px auto}
   .mcard{height:64px;background:#1e293b;border:2px solid #334155;border-radius:10px;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer}
   .mcard.open{background:#064e3b;border-color:#10b981}
   canvas{background:#090d16;border:2px solid #38bdf8;border-radius:12px;max-width:100%;display:block;margin:10px auto}
 
-  /* Missions Box */
   .m-row{display:flex;justify-content:space-between;align-items:center;background:#1e293b;padding:12px;border-radius:12px;margin-bottom:8px;text-align:left}
-
-  #claimModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99;align-items:center;justify-content:center;padding:16px}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:99;align-items:center;justify-content:center;padding:16px}
   .mbox{background:#111827;border:2px solid #facc15;border-radius:18px;padding:22px;max-width:380px;width:100%;text-align:center}
   .mbox input{width:100%;background:#1e293b;border:1px solid #334155;color:#fff;padding:10px;border-radius:8px;margin-top:10px;font-family:inherit}
 
@@ -63,14 +59,13 @@
 
 <header>
   <a href="index.html" class="logo">🎮 સમયચક્ર Games</a>
-  <div class="wallet">🪙 <span id="coinVal">50</span> Coins • <span id="rankVal">🥉 Bronze</span></div>
+  <div class="wallet">👤 <span id="pName">Guest</span> • 🪙 <span id="coinVal">50</span> • <span id="rankVal">🥉 Bronze</span></div>
   <a href="index.html" class="back">← હોમ</a>
 </header>
 
 <div class="wrap">
   <div id="game-top-ad" class="ad-safe-slot"></div>
 
-  <!-- Addictive Reward Progress Card -->
   <div class="rew-card">
     <div style="flex:1;min-width:220px">
       <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
@@ -78,12 +73,11 @@
         <span id="pctTxt" style="color:#fde047">50 / 500</span>
       </div>
       <div class="pbar"><div id="pFill" class="pfill"></div></div>
-      <p style="font-size:11px;color:#94a3b8;margin-top:5px">🔥 Daily Streak: <b style="color:#10b981">1 દિવસ</b> • ગેમ રમો અને Coins વધારો!</p>
+      <p style="font-size:11px;color:#94a3b8;margin-top:5px">⚠️ નિયમ: સાચા જવાબ પર Coins મળશે, ખોટા જવાબ પર <b>-10 Coins</b> કપાશે!</p>
     </div>
     <button class="claim-btn" onclick="openClaim()">🎁 Reward Claim કરો</button>
   </div>
 
-  <!-- Category & Mission Filter Tabs -->
   <div class="gtabs">
     <button class="gtab on" onclick="fltG('all',this)">✨ બધી ગેમ્સ (6)</button>
     <button class="gtab" onclick="fltG('arcade',this)">🕹️ Arcade</button>
@@ -92,7 +86,6 @@
     <button class="gtab" onclick="fltG('missions',this)">🎯 Daily Missions</button>
   </div>
 
-  <!-- Active Game Play Area -->
   <div id="arena" class="arena">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <b id="stTitle" style="color:#fde047;font-size:17px">Game</b>
@@ -101,13 +94,23 @@
     <div id="stBody"></div>
   </div>
 
-  <!-- Games Cards / Missions Container -->
   <div id="gGrid" class="g-grid"></div>
   <div id="mBox" style="display:none;background:#111827;padding:18px;border-radius:16px;border:1px solid #334155"></div>
 
   <div id="game-bottom-ad" class="ad-safe-slot" style="margin-top:20px"></div>
 </div>
-<div id="claimModal">
+<!-- Virtual Account Setup Modal -->
+<div id="accModal" class="modal-bg">
+  <div class="mbox">
+    <h3 style="color:#10b981;margin-bottom:6px">👤 તમારું Virtual Game Account બનાવો</h3>
+    <p style="font-size:12px;color:#94a3b8">તમારા બધા Coins અને Rewards તમારા નામના વોલેટમાં સુરક્ષિત રહેશે (+50 Welcome Bonus!)</p>
+    <input type="text" id="newPlayerName" placeholder="તમારું નામ લખો (દા.ત. Vipul)">
+    <button class="abtn" style="width:100%;margin:12px 0 0;background:#10b981" onclick="saveAccount()">🚀 એકાઉન્ટ બનાવો અને રમો</button>
+  </div>
+</div>
+
+<!-- Reward Claim Modal -->
+<div id="claimModal" class="modal-bg">
   <div class="mbox">
     <h3 style="color:#fde047;margin-bottom:8px">🎉 મફત Reward ક્લેમ કરો</h3>
     <p id="clInfo" style="font-size:13px;color:#cbd5e1"></p>
@@ -124,14 +127,33 @@
 </footer>
 
 <script>
+const todayKey = new Date().toISOString().slice(0,10);
+let player = localStorage.getItem('sc_player') || '';
 let coins = Number(localStorage.getItem('sc_coins') || 50);
-let played = Number(localStorage.getItem('sc_played') || 0);
-let qDone = Number(localStorage.getItem('sc_qcor') || 0);
-let mClaimed = JSON.parse(localStorage.getItem('sc_cm') || '[]');
+let dailyData = JSON.parse(localStorage.getItem('sc_daily_' + todayKey) || '{"cric":0,"quiz":0,"spin":0,"mem":0,"snake":0,"brick":0,"qcor":0,"cm":[]}');
 let loopId = null;
 
+if(!player){
+  document.getElementById('accModal').style.display = 'flex';
+} else {
+  document.getElementById('pName').innerText = player;
+}
+
+function saveAccount(){
+  const nm = document.getElementById('newPlayerName').value.trim();
+  if(!nm) return alert('કૃપા કરીને તમારું નામ લખો!');
+  player = nm;
+  localStorage.setItem('sc_player', player);
+  localStorage.setItem('sc_coins', coins);
+  document.getElementById('pName').innerText = player;
+  document.getElementById('accModal').style.display = 'none';
+  updWallet();
+}
+
+function saveDaily(){ localStorage.setItem('sc_daily_' + todayKey, JSON.stringify(dailyData)); }
+
 function addCoins(n){
-  coins += n;
+  coins = Math.max(0, coins + n); // Never go below 0
   localStorage.setItem('sc_coins', coins);
   updWallet();
 }
@@ -148,98 +170,139 @@ function updWallet(){
 updWallet();
 
 const games = [
-  {id:'cric', cat:'sports', icon:'🏏', bg:'linear-gradient(135deg,#065f46,#0f172a)', tag:'SPORTS • ⭐ 4.9', title:'Super Over Cricket', desc:'૬ બોલમાં સિક્સર મારો અને દર સિક્સર પર +15 Coins જીતો!'},
-  {id:'quiz', cat:'quiz', icon:'🧠', bg:'linear-gradient(135deg,#581c87,#0f172a)', tag:'QUIZ • ⭐ 4.9', title:'ગુજરાતી KBC ક્વિઝ', desc:'સાચા જવાબ આપીને +25 Coins જીતો!'},
-  {id:'spin', cat:'arcade', icon:'🎡', bg:'linear-gradient(135deg,#831843,#0f172a)', tag:'LUCKY • ⭐ 4.8', title:'Lucky Spin & Win', desc:'ચક્ર ફેરવો અને 100 Coins સુધીનું ઇનામ જીતો!'},
-  {id:'mem', cat:'quiz', icon:'🧩', bg:'linear-gradient(135deg,#0f766e,#0f172a)', tag:'PUZZLE • ⭐ 4.8', title:'Memory Card Match', desc:'એકસરખા ચિત્રોની જોડી બનાવી +50 Coins જીતો!'},
-  {id:'snake', cat:'arcade', icon:'🐍', bg:'linear-gradient(135deg,#1e3a8a,#0f172a)', tag:'ARCADE • ⭐ 4.8', title:'Neon Snake Classic', desc:'ફળ ખાઈને સાપ મોટો કરો (+5 Coins દરેક ફળ પર)!'},
-  {id:'brick', cat:'arcade', icon:'🧱', bg:'linear-gradient(135deg,#7c2d12,#0f172a)', tag:'ARCADE • ⭐ 4.7', title:'Brick Breaker Pro', desc:'બોલથી બધી ઈંટો તોડો અને +40 Coins બોનસ જીતો!'}
+  {id:'cric', cat:'sports', lim:3, icon:'🏏', bg:'linear-gradient(135deg,#065f46,#0f172a)', tag:'SPORTS • +20 Coins', title:'Super Over Cricket', desc:'1 થી 6 રન પસંદ કરો — જો બોલર સાથે મેચ થાય તો +20 Coins!'},
+  {id:'quiz', cat:'quiz', lim:3, icon:'🧠', bg:'linear-gradient(135deg,#581c87,#0f172a)', tag:'QUIZ • +20 / -10', title:'ગુજરાતી KBC ક્વિઝ (10 Qs)', desc:'દર વખતે ૧૦ નવા પ્રશ્નો! સાચા પર +20, ખોટા પર -10 Coins.'},
+  {id:'spin', cat:'arcade', lim:3, icon:'🎡', bg:'linear-gradient(135deg,#831843,#0f172a)', tag:'DAILY SPIN • 3/Day', title:'Lucky Spin & Win', desc:'દરરોજ માત્ર ૩ સ્પિન મળશે! 50 Coins સુધી જીતવાની તક.'},
+  {id:'mem', cat:'quiz', lim:3, icon:'🧩', bg:'linear-gradient(135deg,#0f766e,#0f172a)', tag:'PUZZLE • +50 / -5', title:'Memory Card Match', desc:'સાચી જોડી બનાવો! ખોટી જોડી પર -5 Coins કપાશે.'},
+  {id:'snake', cat:'arcade', lim:5, icon:'🐍', bg:'linear-gradient(135deg,#1e3a8a,#0f172a)', tag:'ARCADE • +5/Apple', title:'Neon Snake Classic', desc:'ફળ ખાઈને સાપ મોટો કરો (+5 Coins દરેક ફળ પર).'},
+  {id:'brick', cat:'arcade', lim:5, icon:'🧱', bg:'linear-gradient(135deg,#7c2d12,#0f172a)', tag:'ARCADE • +40 Bonus', title:'Brick Breaker Pro', desc:'બોલથી બધી ઈંટો તોડો અને +40 Coins બોનસ જીતો!'}
 ];
 
 function fltG(c, b){
   document.querySelectorAll('.gtab').forEach(x => x.classList.remove('on'));
   if(b) b.classList.add('on');
   const gBox = document.getElementById('gGrid'), mBox = document.getElementById('mBox');
-  if(c === 'missions'){
-    gBox.style.display = 'none'; mBox.style.display = 'block'; showMissions(); return;
-  }
+  if(c === 'missions'){ gBox.style.display = 'none'; mBox.style.display = 'block'; showMissions(); return; }
   mBox.style.display = 'none'; gBox.style.display = 'grid';
   const list = c === 'all' ? games : games.filter(g => g.cat === c);
-  gBox.innerHTML = list.map(g =>
-    '<div class="g-card"><div class="g-top" style="background:' + g.bg + '"><span class="g-tag">' + g.tag + '</span>' + g.icon + '</div>' +
-    '<div class="g-body"><div><h3>' + g.title + '</h3><p>' + g.desc + '</p></div><button class="play-now" onclick="startG(\'' + g.id + '\')">▶ Play Now</button></div></div>'
-  ).join('');
+  gBox.innerHTML = list.map(g => {
+    const used = dailyData[g.id] || 0;
+    const rem = Math.max(0, g.lim - used);
+    const btn = rem > 0 ? '<button class="play-now" onclick="startG(\'' + g.id + '\',' + g.lim + ')">▶ Play Now (' + rem + ' બાકી)</button>' :
+      '<button class="play-now" disabled>⏳ આજની લિમિટ પૂરી</button>';
+    return '<div class="g-card"><div class="g-top" style="background:' + g.bg + '"><span class="g-tag">' + g.tag + '</span><span class="g-lim">આજે: ' + used + '/' + g.lim + '</span>' + g.icon + '</div>' +
+      '<div class="g-body"><div><h3>' + g.title + '</h3><p>' + g.desc + '</p></div>' + btn + '</div></div>';
+  }).join('');
 }
 fltG('all', document.querySelector('.gtab.on'));
 
 function showMissions(){
+  const totPlayed = (dailyData.cric||0)+(dailyData.quiz||0)+(dailyData.spin||0)+(dailyData.mem||0)+(dailyData.snake||0)+(dailyData.brick||0);
   const ms = [
-    {id:'m1', t:'આજે કોઈ પણ ૩ ગેમ રમો (' + Math.min(played,3) + '/3)', ok:played>=3, r:50},
-    {id:'m2', t:'ક્વિઝમાં ૩ સાચા જવાબ આપો (' + Math.min(qDone,3) + '/3)', ok:qDone>=3, r:75},
-    {id:'m3', t:'200 Coins ભેગા કરો (' + Math.min(coins,200) + '/200)', ok:coins>=200, r:100}
+    {id:'m1', t:'આજે કોઈ પણ ૩ ગેમ રમો (' + Math.min(totPlayed,3) + '/3)', ok:totPlayed>=3, r:50},
+    {id:'m2', t:'ક્વિઝમાં ૫ સાચા જવાબ આપો (' + Math.min(dailyData.qcor||0,5) + '/5)', ok:(dailyData.qcor||0)>=5, r:75},
+    {id:'m3', t:'વોલેટમાં 250 Coins ભેગા કરો (' + Math.min(coins,250) + '/250)', ok:coins>=250, r:100}
   ];
   document.getElementById('mBox').innerHTML = '<h3 style="color:#fde047;margin-bottom:12px">🎯 Daily Missions</h3>' + ms.map(m => {
-    const done = mClaimed.includes(m.id);
+    const done = (dailyData.cm||[]).includes(m.id);
     const btn = done ? '<span style="color:#10b981;font-weight:700">✅ Claimed</span>' :
       (m.ok ? '<button class="play-now" style="width:auto;padding:6px 12px" onclick="getMis(\'' + m.id + '\',' + m.r + ')">+' + m.r + ' Coins લો</button>' : '<span style="color:#94a3b8;font-size:12px">ચાલુ છે...</span>');
     return '<div class="m-row"><div><b>' + m.t + '</b><br><small style="color:#fde047">ઇનામ: +' + m.r + ' Coins</small></div><div>' + btn + '</div></div>';
   }).join('');
 }
 function getMis(id, r){
-  mClaimed.push(id); localStorage.setItem('sc_cm', JSON.stringify(mClaimed));
-  addCoins(r); showMissions(); alert('🎉 +' + r + ' Coins મળ્યા!');
+  dailyData.cm.push(id); saveDaily(); addCoins(r); showMissions(); alert('🎉 +' + r + ' Coins મળ્યા!');
 }
-
 function closeGame(){
   clearInterval(loopId);
   document.getElementById('arena').style.display = 'none';
   document.getElementById('stBody').innerHTML = '';
+  fltG('all', document.querySelector('.gtab.on'));
 }
-function startG(id){
+function startG(id, lim){
+  if((dailyData[id]||0) >= lim){ alert('આજની આ ગેમ રમવાની લિમિટ (' + lim + ' વાર) પૂરી થઈ ગઈ છે! કાલે ફરી રમજો.'); return; }
+  dailyData[id] = (dailyData[id]||0) + 1;
+  saveDaily();
   clearInterval(loopId);
-  played++; localStorage.setItem('sc_played', played);
   const ar = document.getElementById('arena'), bd = document.getElementById('stBody');
   ar.style.display = 'block'; ar.scrollIntoView({behavior:'smooth'});
 
   if(id === 'cric'){
-    document.getElementById('stTitle').innerText = '🏏 Super Over Cricket';
-    let r = 0, b = 6;
-    bd.innerHTML = '<div style="font-size:24px;font-weight:800;color:#fde047;margin:10px 0" id="cSc">રન: 0 | બોલ: 6 બાકી</div><p id="cMs" style="color:#6ee7b7;margin-bottom:12px">શોટ મારો!</p><button id="hBtn" class="abtn" onclick="hitB()">🏏 શોટ મારો</button>';
+    document.getElementById('stTitle').innerText = '🏏 Super Over Cricket (રન પસંદ કરો)';
+    let r = 0, b = 6, selRun = null;
+    const nums = new Array(1, 2, 3, 4, 5, 6);
+    bd.innerHTML = '<div style="font-size:22px;font-weight:800;color:#fde047;margin:8px 0" id="cSc">રન: 0 | બોલ: 6 બાકી</div>' +
+      '<p style="font-size:13px;color:#cbd5e1;margin-bottom:8px">પહેલા 1 થી 6 માંથી તમારો રન પસંદ કરો:</p>' +
+      '<div id="runBtns">' + nums.map(n => '<button class="run-btn" onclick="pickRun(' + n + ',this)">' + n + '</button>').join('') + '</div>' +
+      '<p id="cMs" style="color:#6ee7b7;margin:10px 0;font-weight:700">રન પસંદ કરીને Hit Shot દબાવો!</p>' +
+      '<button id="hBtn" class="abtn" onclick="hitB()">🏏 Hit Shot</button>';
+    window.pickRun = (n, btn) => {
+      selRun = n;
+      document.querySelectorAll('.run-btn').forEach(x => x.classList.remove('sel'));
+      btn.classList.add('sel');
+    };
     window.hitB = () => {
-      if(b <= 0) return; b--;
-      const o = new Array(0,1,2,4,6,'W'), s = o.at(Math.floor(Math.random()*o.length));
-      if(s === 'W'){ document.getElementById('cMs').innerText = '😱 આઉટ (WICKET)!'; }
-      else { r += s; document.getElementById('cMs').innerText = s===6?'🚀 SIX! (+15 Coins)':(s===4?'🔥 FOUR! (+10 Coins)':'🏏 '+s+' રન (+3 Coins)'); addCoins(s===6?15:(s===4?10:3)); }
+      if(b <= 0) return;
+      if(!selRun){ alert('પહેલા 1 થી 6 માંથી કોઈ એક રન પસંદ કરો!'); return; }
+      b--;
+      const bowl = Math.floor(Math.random()*6) + 1;
+      if(selRun === bowl){
+        r += selRun;
+        addCoins(20);
+        document.getElementById('cMs').innerText = '🎉 MATCHED! તમે ' + selRun + ' પસંદ કર્યા અને બોલરે પણ ' + bowl + ' ફેંક્યા! (+20 Coins)';
+        document.getElementById('cMs').style.color = '#fde047';
+      } else {
+        document.getElementById('cMs').innerText = '❌ મિસ થયું! તમે ' + selRun + ' પસંદ કર્યા, બોલરે ' + bowl + ' ફેંક્યા.';
+        document.getElementById('cMs').style.color = '#f87171';
+      }
       document.getElementById('cSc').innerText = 'રન: ' + r + ' | બોલ: ' + b + ' બાકી';
-      if(b === 0) document.getElementById('hBtn').disabled = true;
+      if(b === 0){ document.getElementById('hBtn').disabled = true; document.getElementById('cMs').innerText += ' — ઓવર પૂરી!'; }
     };
   }
   else if(id === 'quiz'){
-    document.getElementById('stTitle').innerText = '🧠 ગુજરાતી KBC ક્વિઝ';
-    const qs = [
+    document.getElementById('stTitle').innerText = '🧠 ગુજરાતી ક્વિઝ (Random 10 Questions)';
+    const bank = [
       {q:"ગુજરાતનું સૌથી ઊંચું પર્વત શિખર કયું છે?", o:["પાવાગઢ","ગિરનાર (ગોરખનાથ)","શેત્રુંજય","સાપુતારા"], a:1},
       {q:"સ્ટેચ્યુ ઓફ યુનિટી કઈ નદીના કિનારે આવેલું છે?", o:["સાબરમતી","તાપી","નર્મદા","મહી"], a:2},
       {q:"ભારતે પ્રથમ ક્રિકેટ વર્લ્ડ કપ ક્યારે જીત્યો?", o:["1983","2007","2011","1975"], a:0},
-      {q:"કચ્છનું ધોળાવીરા કઈ સંસ્કૃતિનું નગર છે?", o:["મૌર્ય","સિંધુ ખીણ (હડપ્પન)","ગુપ્ત","વૈદિક"], a:1}
+      {q:"કચ્છનું ધોળાવીરા કઈ સંસ્કૃતિનું નગર છે?", o:["મૌર્ય","સિંધુ ખીણ (હડપ્પન)","ગુપ્ત","વૈદિક"], a:1},
+      {q:"ગુજરાતની સૌથી લાંબી નદી કઈ છે?", o:["નર્મદા","સાબરમતી","મહી","ભાદર"], a:1},
+      {q:"એશિયાટિક સિંહ સમગ્ર વિશ્વમાં ફક્ત ક્યાં જોવા મળે છે?", o:["કાઝીરંગા","ગીર (ગુજરાત)","સુંદરવન","જિમ કોર્બેટ"], a:1},
+      {q:"ભારતનું પ્રથમ બુલેટ ટ્રેન સ્ટેશન ક્યાં બની રહ્યું છે?", o:["અમદાવાદ/સુરત","જયપુર","ભોપાલ","પટના"], a:0},
+      {q:"સૂર્યમંડળનો સૌથી મોટો ગ્રહ કયો છે?", o:["મંગળ","શનિ","ગુરુ (Jupiter)","શુક્ર"], a:2},
+      {q:"ગુજરાત રાજ્યની સ્થાપના ક્યારે થઈ હતી?", o:["15 ઓગસ્ટ 1947","1 મે 1960","26 જાન્યુઆરી 1950","2 ઓક્ટોબર 1962"], a:1},
+      {q:"વિશ્વનું સૌથી મોટું ક્રિકેટ સ્ટેડિયમ ક્યાં આવેલું છે?", o:["મેલબોર્ન","લોર્ડ્સ","અમદાવાદ (નરેન્દ્ર મોદી સ્ટેડિયમ)","કોલકાતા"], a:2},
+      {q:"ISRO નું મુખ્ય મથક કયા શહેરમાં આવેલું છે?", o:["મુંબઈ","બેંગલુરુ","ચેન્નાઈ","હૈદરાબાદ"], a:1},
+      {q:"અડાલજની વાવ કોણે બંધાવી હતી?", o:["રાણી ઉદયમતી","રાણી રૂડાબાઈ","મીનળદેવી","રાણી ભાનુમતી"], a:1},
+      {q:"કમ્પ્યુટરનું મગજ (Brain) કોને કહેવામાં આવે છે?", o:["RAM","CPU","Hard Disk","Monitor"], a:1},
+      {q:"ભારતમાં દર વર્ષે રાષ્ટ્રીય વિજ્ઞાન દિવસ ક્યારે ઉજવાય છે?", o:["28 ફેબ્રુઆરી","5 જૂન","15 જાન્યુઆરી","8 માર્ચ"], a:0},
+      {q:"ગુજરાતમાં 'સફેદ રણ' કયા જિલ્લામાં આવેલું છે?", o:["બનાસકાંઠા","કચ્છ","જામનગર","સુરેન્દ્રનગર"], a:1}
     ];
+    const roundQs = bank.slice().sort(() => Math.random() - 0.5).slice(0, 10);
     let qi = 0;
     window.rQ = () => {
-      const c = qs.at(qi % qs.length);
-      bd.innerHTML = '<h3 style="margin-bottom:12px">' + c.q + '</h3>' + c.o.map((opt, idx) => '<button class="qopt" onclick="aQ(' + idx + ',' + c.a + ')">' + (idx+1) + '. ' + opt + '</button>').join('');
+      if(qi >= roundQs.length){
+        bd.innerHTML = '<h3 style="color:#10b981;margin:14px 0">🏆 ૧૦ પ્રશ્નોનો રાઉન્ડ પૂરો થયો!</h3><p>તમારું હાલનું બેલેન્સ: <b>' + coins + ' Coins</b></p>';
+        return;
+      }
+      const c = roundQs.at(qi);
+      bd.innerHTML = '<p style="color:#38bdf8;font-size:12px;margin-bottom:6px">પ્રશ્ન ' + (qi+1) + ' / 10 (સાચો: +20 | ખોટો: -10 Coins)</p><h3 style="margin-bottom:12px">' + c.q + '</h3>' +
+        c.o.map((opt, idx) => '<button class="qopt" onclick="aQ(' + idx + ',' + c.a + ')">' + (idx+1) + '. ' + opt + '</button>').join('');
     };
     window.aQ = (s, a) => {
-      if(s === a){ alert('🎉 સાચો જવાબ! +25 Coins!'); addCoins(25); qDone++; localStorage.setItem('sc_qcor', qDone); }
-      else alert('❌ ખોટો જવાબ!');
+      if(s === a){ addCoins(20); dailyData.qcor = (dailyData.qcor||0)+1; saveDaily(); alert('🎉 સાચો જવાબ! +20 Coins જમા થયા!'); }
+      else { addCoins(-10); alert('❌ ખોટો જવાબ! વોલેટમાંથી -10 Coins કપાયા!'); }
       qi++; rQ();
     };
     rQ();
   }
   else if(id === 'spin'){
-    document.getElementById('stTitle').innerText = '🎡 Lucky Spin & Win';
-    bd.innerHTML = '<div id="whl" style="width:140px;height:140px;margin:12px auto;border-radius:50%;border:5px solid #facc15;background:conic-gradient(#ef4444 0 90deg,#10b981 90deg 180deg,#3b82f6 180deg 270deg,#f59e0b 270deg 360deg);display:flex;align-items:center;justify-content:center;font-size:28px;transition:transform 2s">🎁</div><p id="spM" style="color:#fde047;margin:8px 0"></p><button class="abtn" style="background:#ec4899" onclick="spRun()">🎡 Spin કરો</button>';
-    let dg = 0;
+    document.getElementById('stTitle').innerText = '🎡 Lucky Spin (આજનો સ્પિન: ' + dailyData.spin + '/' + lim + ')';
+    bd.innerHTML = '<div id="whl" style="width:140px;height:140px;margin:12px auto;border-radius:50%;border:5px solid #facc15;background:conic-gradient(#ef4444 0 90deg,#10b981 90deg 180deg,#3b82f6 180deg 270deg,#f59e0b 270deg 360deg);display:flex;align-items:center;justify-content:center;font-size:28px;transition:transform 2s">🎁</div><p id="spM" style="color:#fde047;margin:8px 0"></p><button id="spBtn" class="abtn" style="background:#ec4899" onclick="spRun()">🎡 Spin કરો (1 વાર)</button>';
+    let dg = 0, spun = false;
     window.spRun = () => {
-      const rw = new Array(10, 20, 30, 50, 75, 100);
+      if(spun) return; spun = true; document.getElementById('spBtn').disabled = true;
+      const rw = new Array(5, 10, 15, 25, 40, 50);
       const w = rw.at(Math.floor(Math.random()*rw.length));
       dg += 1440 + Math.floor(Math.random()*360);
       document.getElementById('whl').style.transform = 'rotate(' + dg + 'deg)';
@@ -249,7 +312,7 @@ function startG(id){
   else if(id === 'mem'){
     document.getElementById('stTitle').innerText = '🧩 Memory Card Match';
     const ic = new Array('🏏','🏛️','🚀','🦁','🏏','🏛️','🚀','🦁').sort(() => Math.random()-0.5);
-    bd.innerHTML = '<div class="mgrid">' + ic.map(x => '<div class="mcard" data-x="' + x + '" onclick="flp(this)">❓</div>').join('') + '</div>';
+    bd.innerHTML = '<p style="font-size:12px;color:#f87171">ખોટી જોડી ખોલવા પર -5 Coins કપાશે!</p><div class="mgrid">' + ic.map(x => '<div class="mcard" data-x="' + x + '" onclick="flp(this)">❓</div>').join('') + '</div>';
     let fl = [], mt = 0;
     window.flp = el => {
       if(fl.length >= 2 || el.classList.contains('open')) return;
@@ -257,7 +320,7 @@ function startG(id){
       if(fl.length === 2){
         const a = fl.at(0), b = fl.at(1);
         if(a.dataset.x === b.dataset.x){ mt += 2; fl = []; if(mt === 8){ alert('🏆 પઝલ પૂરી! +50 Coins!'); addCoins(50); } }
-        else setTimeout(() => { a.innerText='❓'; b.innerText='❓'; a.classList.remove('open'); b.classList.remove('open'); fl=[]; }, 650);
+        else { addCoins(-5); setTimeout(() => { a.innerText='❓'; b.innerText='❓'; a.classList.remove('open'); b.classList.remove('open'); fl=[]; }, 650); }
       }
     };
   }
@@ -279,7 +342,7 @@ function startG(id){
   }
   else if(id === 'brick'){
     document.getElementById('stTitle').innerText = '🧱 Brick Breaker Pro';
-    bd.innerHTML = '<canvas id="brkC" width="300" height="260"></canvas><p style="font-size:12px;color:#94a3b8">બોક્સ પર આંગળી કે માઉસ ફેરવીને પેડલ ચલાવો</p>';
+    bd.innerHTML = '<canvas id="brkC" width="300" height="260"></canvas><p style="font-size:12px;color:#94a3b8">પેડલ ચલાવીને બધી ઈંટો તોડો</p>';
     const cv = document.getElementById('brkC'), ctx = cv.getContext('2d');
     let px = 115, bx = 150, by = 200, vx = 3, vy = -3, brks = [];
     for(let r=0;r<3;r++) for(let c=0;c<5;c++) brks.push({x:c*58+8,y:r*22+20,st:1});
@@ -290,14 +353,9 @@ function startG(id){
       if(bx < 6 || bx > 294) vx = -vx;
       if(by < 6) vy = -vy;
       if(by > 235 && bx > px && bx < px+70) vy = -Math.abs(vy);
-      if(by > 260){ clearInterval(loopId); alert('Game Over! ફરી રમો!'); closeGame(); return; }
+      if(by > 260){ clearInterval(loopId); alert('Game Over!'); closeGame(); return; }
       let left = 0;
-      brks.forEach(b => {
-        if(b.st){
-          left++;
-          if(bx > b.x && bx < b.x+52 && by > b.y && by < b.y+16){ b.st = 0; vy = -vy; addCoins(5); }
-        }
-      });
+      brks.forEach(b => { if(b.st){ left++; if(bx > b.x && bx < b.x+52 && by > b.y && by < b.y+16){ b.st = 0; vy = -vy; addCoins(5); } } });
       if(left === 0){ clearInterval(loopId); addCoins(40); alert('🎉 જીત! +40 Coins બોનસ!'); closeGame(); return; }
       ctx.fillStyle = '#090d16'; ctx.fillRect(0,0,300,260);
       ctx.fillStyle = '#38bdf8'; ctx.fillRect(px,242,70,10);
@@ -309,13 +367,14 @@ function startG(id){
 
 function openClaim(){
   if(coins < 500){ alert('મફત Reward ક્લેમ કરવા માટે 500 Coins જરૂરી છે! (તમારી પાસે અત્યારે ' + coins + ' Coins છે)'); return; }
-  document.getElementById('clInfo').innerText = 'તમારી પાસે ' + coins + ' Coins છે! વિગત ભરીને રિવોર્ડ ક્લેમ કરો:';
+  document.getElementById('uName').value = player;
+  document.getElementById('clInfo').innerText = player + ', તમારી પાસે ' + coins + ' Coins છે! વિગત ભરીને રિવોર્ડ ક્લેમ કરો:';
   document.getElementById('claimModal').style.display = 'flex';
 }
 function sendClaim(){
   const nm = document.getElementById('uName').value.trim(), ph = document.getElementById('uPhone').value.trim();
   if(!nm || !ph) return alert('નામ અને WhatsApp નંબર લખો!');
-  window.open('https://api.whatsapp.' + 'com/send?text=' + encodeURIComponent('🎁 સમયચક્ર Game Reward Claim!\nનામ: ' + nm + '\nમોબાઈલ: ' + ph + '\nકુલ Coins: ' + coins));
+  window.open('https://api.whatsapp.' + 'com/send?text=' + encodeURIComponent('🎁 સમયચક્ર Game Reward Claim!\nPlayer: ' + nm + '\nમોબાઈલ: ' + ph + '\nકુલ Coins: ' + coins));
   document.getElementById('claimModal').style.display = 'none';
 }
 </script>
