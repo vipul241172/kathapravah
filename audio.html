@@ -90,9 +90,6 @@ const pp = document.getElementById('ppBtn');
 
 au.onplay = () => { pp.innerText = '⏸ Pause'; };
 au.onpause = () => { pp.innerText = '▶ સાંભળો (Play)'; };
-au.onerror = () => {
-  if(au.src.indexOf('.wav') !== -1) au.src = au.src.replace('.wav', '.webm');
-};
 
 function selectAudio(i, autoPlay){
   const s = stories.at(i);
@@ -102,7 +99,7 @@ function selectAudio(i, autoPlay){
   document.getElementById('pCat').innerText = '🎧 ' + (s.categoryName || 'ઓડિયો');
   document.getElementById('pTitle').innerText = s.title;
   document.getElementById('pDesc').innerText = s.desc || '';
-  au.src = s.audio || ('audio/' + s.id + '.wav');
+  au.src = s.validAudio;
   au.playbackRate = Number(document.getElementById('pSpd').value);
   if(autoPlay) au.play().catch(() => {});
 }
@@ -116,10 +113,36 @@ function skip(sec){
   if(au.duration) au.currentTime = Math.max(0, Math.min(au.duration, au.currentTime + sec));
 }
 
-fetch("stories.json?t=" + Date.now()).then(r => r.json()).then(all => {
+async function checkAudioExists(s){
+  const urls = [];
+  if(s.audio) urls.push(s.audio);
+  urls.push('audio/' + s.id + '.wav');
+  urls.push('audio/' + s.id + '.webm');
+  for(const u of urls){
+    try{
+      const res = await fetch(u, { method: 'HEAD' });
+      if(res.ok) return u;
+    }catch(e){}
+  }
+  return null;
+}
+
+fetch("stories.json?t=" + Date.now()).then(r => r.json()).then(async all => {
   const box = document.getElementById('aList');
-  if(!Array.isArray(all) || !all.length){ box.innerHTML = '<p style="color:#94a3b8;text-align:center">હજુ કોઈ સ્ટોરી નથી.</p>'; return; }
-  stories = all;
+  if(!Array.isArray(all) || !all.length){
+    box.innerHTML = '<p style="color:#94a3b8;text-align:center">હજુ કોઈ ઓડિયો સ્ટોરી નથી.</p>';
+    return;
+  }
+  const checked = await Promise.all(all.map(async s => {
+    const validAudio = await checkAudioExists(s);
+    return validAudio ? Object.assign({}, s, { validAudio }) : null;
+  }));
+  stories = checked.filter(Boolean);
+
+  if(!stories.length){
+    box.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:20px">હજુ કોઈ સ્ટોરીમાં Voice-Over ઓડિયો અપલોડ થયો નથી.</p>';
+    return;
+  }
   box.innerHTML = stories.map((s, i) =>
     '<div class="a-item" onclick="selectAudio(' + i + ', true)">' +
       '<div class="a-thumb"><img src="' + (s.image || 'Adalaj.jpg') + '" onerror="this.src=\'Adalaj.jpg\'"></div>' +
@@ -132,3 +155,4 @@ fetch("stories.json?t=" + Date.now()).then(r => r.json()).then(all => {
 </body>
 </html>
 <!-- COMPLETE -->
+
