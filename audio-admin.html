@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎙️ Audio Studio & Publisher - સમયચક્ર</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans Gujarati',sans-serif;background:#090d16;color:#fff;padding-bottom:40px}
+  #login{position:fixed;inset:0;background:#090d16;display:flex;align-items:center;justify-content:center;z-index:99}
+  .lbox{background:#111827;border:1px solid #1f2937;padding:26px;border-radius:16px;width:330px;text-align:center}
+  header{background:#111827;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937;flex-wrap:wrap;gap:8px}
+  .wrap{max-width:820px;margin:22px auto;padding:0 16px}
+  .card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:20px;margin-bottom:20px}
+  label{display:block;font-size:13px;color:#94a3b8;margin:10px 0 5px}
+  input,textarea{width:100%;background:#1e293b;border:1px solid #334155;color:#fff;padding:10px;border-radius:8px;font-family:inherit;font-size:14px}
+  .btn{border:0;padding:10px 15px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;font-size:13px;display:inline-block}
+  .org{background:#f59e0b;color:#000} .dark{background:#1e293b;color:#fff} .grn{background:#10b981;color:#fff;width:100%;margin-top:14px;font-size:15px;padding:13px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="login"><div class="lbox"><h2 style="color:#f59e0b;margin-bottom:12px">🎙️ Audio Studio Login</h2><input type="password" id="pw" placeholder="પાસવર્ડ નાખો" onkeypress="if(event.key==='Enter')chk()"><button class="btn org" style="width:100%;margin-top:12px" onclick="chk()">લોગિન</button></div></div>
+
+<header>
+  <b style="color:#f59e0b;font-size:19px">🎧 Audio Stories Studio</b>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a href="https://github.com" target="_blank" class="btn dark" style="color:#38bdf8">📤 Image Upload</a>
+    <a href="https://github.com" target="_blank" class="btn dark" style="color:#fde047">📤 Audio Upload</a>
+    <a href="audio.html" class="btn dark">🎧 Audio Page જુઓ</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h3 style="color:#fde047">૧. ઓડિયો કોમ્પ્રેસ અને સ્ટુડિયો એડિટિંગ (Compress & Enhance)</h3>
+    <label>તમારી મોટી ઓડિયો ફાઈલ પસંદ કરો (MP3 / WAV / M4A)</label>
+    <input type="file" accept="audio/*" onchange="loadRaw(this)">
+    <div class="row" style="background:#0f172a;padding:10px;border-radius:10px;font-size:13px">
+      <label style="margin:0"><input type="checkbox" id="cComp" checked onchange="proc()"> 📦 Compress (નાની સાઈઝ)</label>
+      <label style="margin:0"><input type="checkbox" id="cNoise" checked onchange="proc()"> 🔇 Noise Clean</label>
+      <label style="margin:0"><input type="checkbox" id="cCrisp" checked onchange="proc()"> ✨ Crispy & Loud</label>
+      <label style="margin:0"><input type="checkbox" id="cEcho" checked onchange="proc()"> 🎙️ Studio Echo</label>
+    </div>
+    <div id="pArea" style="display:none;margin-top:12px;background:#0f172a;padding:12px;border-radius:10px;border:1px solid #38bdf8">
+      <p id="szInfo" style="font-size:12px;color:#6ee7b7;margin-bottom:6px;font-weight:700"></p>
+      <audio id="pAud" controls style="width:100%;height:38px"></audio>
+      <button type="button" class="btn org" style="width:100%;margin-top:8px" onclick="dlWav()">⬇️ કોમ્પ્રેસ થયેલો ઓડિયો Download કરો (.wav)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:#38bdf8">૨. નવી ઓડિયો સ્ટોરી પબ્લિશ કરો</h3>
+    <label>ઓડિયો સ્ટોરીનું શીર્ષક (Title)</label>
+    <input type="text" id="ttl" placeholder="શીર્ષક લખો...">
+    <label>ટૂંકું વર્ણન (Short Description)</label>
+    <input type="text" id="dsc" placeholder="૨ લાઈનમાં વર્ણન...">
+    <label>થંબનેલ ફોટો પાથ (images ફોલ્ડરમાંથી)</label>
+    <input type="text" id="img" placeholder="દા.ત. images/audio1.jpg">
+    <label>અપલોડ કરેલી ઓડિયો ફાઈલનું નામ (audio ફોલ્ડરમાંથી)</label>
+    <input type="text" id="aud" placeholder="દા.ત. audio/aud-1795900000.wav">
+    <label style="color:#fde047">📝 Auto-Caption લખાણ (પ્લે કરતી વખતે થંબનેલ પર શબ્દો હાઈલાઈટ થશે)</label>
+    <textarea id="cap" rows="5" placeholder="અહીં તમારી ઓડિયો સ્ટોરીનું પૂરું ગુજરાતી લખાણ પેસ્ટ કરો..."></textarea>
+    <button type="button" class="btn grn" onclick="pub()">🚀 Audio Story તૈયાર કરો (Copy & Save)</button>
+  </div>
+
+  <div class="card" id="outBox" style="display:none;border-color:#10b981">
+    <h3 style="color:#10b981">✅ કોડ કોપી થઈ ગયો છે!</h3>
+    <textarea id="jOut" rows="3" readonly style="font-size:12px;color:#38bdf8;margin-top:8px"></textarea><br><br>
+    <a href="https://github.com" target="_blank" class="btn org">🔗 GitHub પર audio-stories.json ખોલો →</a>
+  </div>
+</div>
+
+<script>
+function chk(){if(document.getElementById('pw').value.trim()==='Vipul@2026#')document.getElementById('login').style.display='none';else alert('ખોટો પાસવર્ડ!');}
+let rawFile=null, outBlob=null, existing=[], newId='aud-'+Date.now();
+fetch('audio-stories.json?t='+Date.now()).then(r=>r.json()).then(a=>{if(Array.isArray(a))existing=a;}).catch(()=>{});
+
+async function loadRaw(inp){if(inp.files&&inp.files.item(0)){rawFile=inp.files.item(0);await proc();}}
+async function proc(){
+  if(!rawFile)return;
+  const actx=new(window.AudioContext||window.webkitAudioContext)();
+  const dec=await actx.decodeAudioData(await rawFile.arrayBuffer());
+  const rate=document.getElementById('cComp').checked?16000:dec.sampleRate;
+  const off=new OfflineAudioContext(1,Math.ceil(dec.duration*rate),rate);
+  const src=off.createBufferSource(); src.buffer=dec; let last=src;
+  if(document.getElementById('cNoise').checked){const hp=off.createBiquadFilter();hp.type='highpass';hp.frequency.value=95;last.connect(hp);last=hp;}
+  if(document.getElementById('cCrisp').checked){
+    const b=off.createBiquadFilter();b.type='lowshelf';b.frequency.value=160;b.gain.value=3.5;
+    const c=off.createBiquadFilter();c.type='peaking';c.frequency.value=3400;c.gain.value=5.5;
+    const g=off.createGain();g.gain.value=2.8;last.connect(b);b.connect(c);c.connect(g);last=g;
+  }
+  const cmp=off.createDynamicsCompressor();cmp.threshold.value=-18;cmp.ratio.value=6;last.connect(cmp);
+  if(document.getElementById('cEcho').checked){
+    const d=off.createDelay();d.delayTime.value=0.13;const fb=off.createGain();fb.gain.value=0.15;const w=off.createGain();w.gain.value=0.16;
+    last.connect(d);d.connect(fb);fb.connect(d);d.connect(w);w.connect(cmp);
+  }
+  cmp.connect(off.destination); src.start(0);
+  outBlob=toWav(await off.startRendering());
+  document.getElementById('pAud').src=URL.createObjectURL(outBlob);
+  document.getElementById('pArea').style.display='block';
+  document.getElementById('szInfo').innerText='ઓરિજિનલ: '+(rawFile.size/1048576).toFixed(1)+' MB ➔ કોમ્પ્રેસ: '+(outBlob.size/1048576).toFixed(1)+' MB';
+  document.getElementById('aud').value='audio/'+newId+'.wav';
+}
+function dlWav(){if(!outBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(outBlob);a.download=newId+'.wav';a.click();}
+function toWav(ab){
+  const l=ab.length*2+44,v=new DataView(new ArrayBuffer(l)),c=ab.getChannelData(0);
+  const s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+  s(0,'RIFF');v.setUint32(4,l-8,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,ab.sampleRate,true);v.setUint32(28,ab.sampleRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+  s(36,'data');v.setUint32(40,ab.length*2,true);
+  for(let i=0,p=44;i<ab.length;i++,p+=2){const x=Math.max(-1,Math.min(1,c[i]));v.setInt16(p,x<0?x*0x8000:x*0x7FFF,true);}
+  return new Blob([v],{type:'audio/wav'});
+}
+function pub(){
+  const t=document.getElementById('ttl').value.trim(),d=document.getElementById('dsc').value.trim(),im=document.getElementById('img').value.trim()||'Adalaj.jpg',au=document.getElementById('aud').value.trim(),cp=document.getElementById('cap').value.trim();
+  if(!t||!au)return alert('શીર્ષક અને ઓડિયો ફાઈલનું નામ લખો!');
+  const arr=existing.slice(); arr.unshift({id:newId,title:t,desc:d,image:im,audio:au,captions:cp});
+  const js=JSON.stringify(arr); document.getElementById('jOut').value=js; document.getElementById('outBox').style.display='block';
+  navigator.clipboard.writeText(js).catch(()=>{});
+}
+</script>
+</body>
+</html>
+<!-- COMPLETE -->
