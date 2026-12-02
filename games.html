@@ -348,7 +348,37 @@ function startG(id, lim){
     let usedQs = JSON.parse(localStorage.getItem('sc_used_qs') || '[]');
     let avail = bank.filter(q => !usedQs.includes(q.id));
     if(avail.length < 10){ usedQs = []; localStorage.setItem('sc_used_qs', '[]'); avail = bank.slice(); }
-    const roundQs = avail.sort(() => Math.random() - 0.5).slice(0, 10);
+        // अनलिमिटेड नए गुजराती प्रश्न बनाने वाला इंजन (GK + Dynamic Math/IQ)
+    function makeUnlimitedQuestions(count){
+      let usedQs = JSON.parse(localStorage.getItem('sc_used_qs') || '[]');
+      let avail = bank.filter(q => !usedQs.includes(q.id));
+      let picked = avail.sort(() => Math.random() - 0.5).slice(0, Math.min(5, count));
+
+      // बाकी के प्रश्नों के लिए हर बार बिल्कुल नए गुजराती IQ / Math सवाल जनरेट करें
+      while(picked.length < count){
+        const type = Math.floor(Math.random() * 3);
+        const a = Math.floor(Math.random() * 25) + 6;
+        const b = Math.floor(Math.random() * 15) + 4;
+        let qTxt = '', ans = 0;
+        if(type === 0){
+          ans = a * b;
+          qTxt = 'જો 1 વસ્તુની કિંમત ₹' + a + ' હોય, તો આવી ' + b + ' વસ્તુઓની કુલ કિંમત કેટલી થાય?';
+        } else if(type === 1){
+          ans = a + b * 2;
+          qTxt = 'શ્રેણી પૂર્ણ કરો: ' + a + ', ' + (a+b) + ', ' + (a+b*2) + ', ?';
+          ans = a + b * 3;
+        } else {
+          const pct = (Math.floor(Math.random() * 4) + 1) * 10;
+          const base = (Math.floor(Math.random() * 9) + 2) * 100;
+          ans = (base * pct) / 100;
+          qTxt = '₹' + base + ' ના ' + pct + '% કેટલા રૂપિયા થાય?';
+        }
+        const opts = [ans, ans + 5, Math.max(1, ans - 4), ans + 12].sort(() => Math.random() - 0.5);
+        picked.push({ id: Date.now() + Math.random(), q: qTxt, o: opts.map(String), a: opts.indexOf(ans) });
+      }
+      return picked.sort(() => Math.random() - 0.5);
+    }
+    const roundQs = makeUnlimitedQuestions(10);
     let qi = 0, qSec = 300;
 
     gameTimer = setInterval(() => {
