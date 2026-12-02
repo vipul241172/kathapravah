@@ -127,24 +127,22 @@
   <div class="mbox">
     <h3 style="color:#fde047;margin-bottom:6px">🎉 Real Money Reward ક્લેમ</h3>
     <p id="clInfo" style="font-size:13px;color:#6ee7b7;font-weight:700"></p>
-    <form id="claimForm" action="https://web3forms.com" method="POST" enctype="multipart/form-data" target="_blank" onsubmit="return handleFormSubmit()">
-  <input type="hidden" name="access_key" value="97e7b414-5377-40ba-b5f8-c2662e670b28">
-  <input type="hidden" name="subject" value="🎁 સમયચક્ર નવો Real Money Reward Claim!">
-  <input type="hidden" name="Claim_Details" id="hiddenDetails">
-      <select id="rewTier" onchange="updRemPreview()">
-        <option value="500">500 Coins ➔ ₹1 Real Money</option>
-        <option value="1000">1000 Coins ➔ ₹3 Real Money</option>
-        <option value="1500">1500 Coins ➔ ₹5 Real Money</option>
-        <option value="2000">2000 Coins ➔ ₹7 Real Money</option>
-      </select>
-      <p id="remPreview" style="font-size:12px;color:#38bdf8;font-weight:700;margin-top:6px"></p>
-      <input type="text" name="Player_Name" id="uName" placeholder="તમારું પૂરું નામ લખો" required>
-      <input type="tel" name="User_WhatsApp" id="uPhone" placeholder="તમારો WhatsApp નંબર લખો" required>
-      <label style="display:block;text-align:left;font-size:12px;color:#fde047;margin-top:10px">📷 તમારો Payment QR Code (Scanner) ફોટો અપલોડ કરો:</label>
-      <input type="file" name="QR_Scanner_Photo" id="qrFile" accept="image/*" onchange="prevQR(this)" required>
-      <img id="qrPrev" style="display:none;width:110px;height:110px;object-fit:contain;margin:8px auto;border:1px solid #10b981;border-radius:8px">
-      <button type="submit" class="abtn" style="width:100%;margin:12px 0 6px;background:#10b981">🚀 ક્લેમ સબમિટ કરો (Submit)</button>
-    </form>
+    <form id="claimForm" onsubmit="return submitWeb3Claim(event)">
+  <input type="hidden" id="w3Key" value="તમારી_ACCESS_KEY_અહીં_પેસ્ટ_કરો">
+  <select id="rewTier" onchange="updRemPreview()">
+    <option value="500">500 Coins ➔ ₹1 Real Money</option>
+    <option value="1000">1000 Coins ➔ ₹3 Real Money</option>
+    <option value="1500">1500 Coins ➔ ₹5 Real Money</option>
+    <option value="2000">2000 Coins ➔ ₹7 Real Money</option>
+  </select>
+  <p id="remPreview" style="font-size:12px;color:#38bdf8;font-weight:700;margin-top:6px"></p>
+  <input type="text" id="uName" placeholder="તમારું પૂરું નામ લખો" required>
+  <input type="tel" id="uPhone" placeholder="તમારો WhatsApp નંબર લખો" required>
+  <label style="display:block;text-align:left;font-size:12px;color:#fde047;margin-top:10px">📷 તમારો Payment QR Code (Scanner) ફોટો અપલોડ કરો:</label>
+  <input type="file" id="qrFile" accept="image/*" onchange="prevQR(this)" required>
+  <img id="qrPrev" style="display:none;width:110px;height:110px;object-fit:contain;margin:8px auto;border:1px solid #10b981;border-radius:8px">
+  <button type="submit" id="subClBtn" class="abtn" style="width:100%;margin:12px 0 6px;background:#10b981">🚀 ક્લેમ સબમિટ કરો (Submit)</button>
+</form>
     <button class="abtn" style="width:100%;margin:0;background:#1e293b;font-size:12px" onclick="document.getElementById('claimModal').style.display='none'">બંધ કરો</button>
   </div>
 </div>
@@ -488,6 +486,7 @@ function startG(id, lim){
   }
 }
 
+let compressedQR = '';
 function prevQR(inp){
   if(inp.files && inp.files.item(0)){
     const reader = new FileReader();
@@ -495,26 +494,25 @@ function prevQR(inp){
       const img = new Image();
       img.onload = () => {
         const cv = document.createElement('canvas');
-        const scale = Math.min(1, 350 / img.width);
+        const scale = Math.min(1, 240 / img.width);
         cv.width = img.width * scale; cv.height = img.height * scale;
         cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        document.getElementById('qrPrev').src = cv.toDataURL('image/jpeg', 0.75);
+        compressedQR = cv.toDataURL('image/jpeg', 0.65);
+        document.getElementById('qrPrev').src = compressedQR;
         document.getElementById('qrPrev').style.display = 'block';
-        cv.toBlob(blob => {
-          const smallFile = new File([blob], 'qr-code.jpg', { type: 'image/jpeg' });
-          const dt = new DataTransfer(); dt.items.add(smallFile); inp.files = dt.files;
-        }, 'image/jpeg', 0.75);
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(inp.files.item(0));
   }
 }
+
 function updRemPreview(){
   const cost = Number(document.getElementById('rewTier').value), rem = coins - cost, el = document.getElementById('remPreview');
   if(rem < 0){ el.innerText = '⚠️ હજુ ' + Math.abs(rem) + ' Coins ખૂટે છે!'; el.style.color = '#f87171'; }
   else { el.innerText = '✅ ક્લેમ કર્યા પછી બાકી રહેશે: ' + rem + ' Coins'; el.style.color = '#38bdf8'; }
 }
+
 function openClaim(){
   if(coins < 500){ alert('Real Money Claim કરવા માટે ઓછામાં ઓછા 500 Coins (₹1) જરૂરી છે! તમારી પાસે ' + coins + ' Coins છે.'); return; }
   document.getElementById('uName').value = player;
@@ -523,16 +521,49 @@ function openClaim(){
   document.getElementById('rewTier').value = "500"; updRemPreview();
   document.getElementById('claimModal').style.display = 'flex';
 }
-function handleFormSubmit(){
-  const nm = document.getElementById('uName').value.trim(), ph = document.getElementById('uPhone').value.trim();
+
+async function submitWeb3Claim(e){
+  e.preventDefault();
+  const nm = document.getElementById('uName').value.trim();
+  const ph = document.getElementById('uPhone').value.trim();
   const cost = Number(document.getElementById('rewTier').value);
   const label = document.getElementById('rewTier').selectedOptions.item(0).text;
-  if(coins < cost){ alert('તમારા વોલેટમાં પૂરતા Coins નથી!'); return false; }
-  if(!nm || !ph || !document.getElementById('qrFile').files.length){ alert('બધી વિગતો અને QR Code ફોટો ભરો!'); return false; }
-  addCoins(-cost);
-  document.getElementById('hiddenDetails').value = label + ' | કપાયેલા Coins: -' + cost + ' | બાકી બેલેન્સ: ' + coins;
-  setTimeout(() => { document.getElementById('claimModal').style.display = 'none'; alert('✅ તમારો ક્લેમ સફળતાપૂર્વક મોકલાઈ ગયો છે!'); }, 400);
-  return true;
+  const key = document.getElementById('w3Key').value.trim();
+
+  if(coins < cost) return alert('તમારા વોલેટમાં પૂરતા Coins નથી!');
+  if(!nm || !ph || !compressedQR) return alert('બધી વિગતો અને QR Code ફોટો ભરો!');
+
+  const btn = document.getElementById('subClBtn');
+  btn.disabled = true; btn.innerText = '⏳ મોકલાઈ રહ્યું છે...';
+
+  try {
+    const res = await fetch('https://web3forms.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key: key,
+        subject: '🎁 સમયચક્ર Real Money Reward Claim - ' + nm,
+        Player_Name: nm,
+        User_WhatsApp: ph,
+        Reward_Claimed: label,
+        Coins_Deducted: '-' + cost,
+        Remaining_Balance: (coins - cost) + ' Coins',
+        QR_Code_Base64: compressedQR
+      })
+    });
+    const data = await res.json();
+    if(data.success){
+      addCoins(-cost);
+      document.getElementById('claimModal').style.display = 'none';
+      alert('✅ અભિનંદન! તમારો ક્લેમ સફળતાપૂર્વક સબમિટ થઈ ગયો છે. વોલેટમાંથી ' + cost + ' Coins બાદ થઈ ગયા છે!');
+    } else {
+      alert('❌ એરર: ' + (data.message || 'ફરી પ્રયત્ન કરો'));
+    }
+  } catch(err){
+    alert('❌ ઈન્ટરનેટ કનેક્શન ચેક કરીને ફરી પ્રયત્ન કરો.');
+  }
+  btn.disabled = false; btn.innerText = '🚀 ક્લેમ સબમિટ કરો (Submit)';
+  return false;
 }
 </script>
 </body>
