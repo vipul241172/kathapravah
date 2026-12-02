@@ -10,7 +10,7 @@
   body{font-family:'Noto Sans Gujarati',sans-serif;background:#060913;color:#fff;min-height:100vh;display:flex;flex-direction:column}
   header{background:rgba(10,15,28,0.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:8px}
   .logo{font-size:19px;font-weight:800;color:#10b981;text-decoration:none}
-  .wallet{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1e1b4b,#312e81);border:1px solid #facc15;padding:6px 14px;border-radius:22px;font-size:12px;font-weight:800;color:#fde047}<div class="wallet" ondblclick="addCoins(500)" title="Double click to add 500 test coins">👤 <span id="pName">Guest</span> • 🪙 <span id="coinVal">50</span> • <span id="rankVal">🥉 Bronze</span></div>
+  .wallet{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1e1b4b,#312e81);border:1px solid #facc15;padding:6px 14px;border-radius:22px;font-size:12px;font-weight:800;color:#fde047;cursor:pointer;user-select:none}
   .back{background:#1e293b;color:#fff;text-decoration:none;padding:7px 13px;border-radius:10px;font-size:13px;font-weight:700}
 
   .wrap{max-width:980px;margin:18px auto;padding:0 16px;width:100%;flex:1}
@@ -59,7 +59,7 @@
 <body>
 <header>
   <a href="index.html" class="logo">🎮 સમયચક્ર Games</a>
-  <div class="wallet">👤 <span id="pName">Guest</span> • 🪙 <span id="coinVal">50</span> • <span id="rankVal">🥉 Bronze</span></div>
+  <div class="wallet" onclick="tapWallet()">👤 <span id="pName">Guest</span> • 🪙 <span id="coinVal">50</span> • <span id="rankVal">🥉 Bronze</span></div>
   <a href="index.html" class="back">← હોમ</a>
 </header>
 
@@ -100,7 +100,6 @@
   <div id="game-bottom-ad" class="ad-safe-slot" style="margin-top:20px"></div>
 </div>
 
-<!-- Virtual Account Setup Modal -->
 <div id="accModal" class="modal-bg">
   <div class="mbox">
     <h3 style="color:#10b981;margin-bottom:6px">👤 તમારું Virtual Game Account બનાવો</h3>
@@ -113,7 +112,6 @@
   </div>
 </div>
 
-<!-- Rewarded Ad Watch Modal -->
 <div id="adModal" class="modal-bg">
   <div class="mbox" style="border-color:#38bdf8">
     <h3 style="color:#38bdf8;margin-bottom:8px">📺 Sponsored Reward Ad</h3>
@@ -125,32 +123,32 @@
   </div>
 </div>
 
-<!-- Reward Claim Modal -->
 <div id="claimModal" class="modal-bg">
   <div class="mbox">
     <h3 style="color:#fde047;margin-bottom:6px">🎉 Real Money Reward ક્લેમ</h3>
     <p id="clInfo" style="font-size:13px;color:#6ee7b7;font-weight:700"></p>
     <form id="claimForm" action="https://formsubmit.co" method="POST" enctype="multipart/form-data" target="_blank" onsubmit="return handleFormSubmit()">
-  <input type="hidden" name="_subject" value="🎁 સમયચક્ર નવો Real Money Reward Claim!">
-  <input type="hidden" name="_captcha" value="false">
-  <input type="hidden" name="Claim_Details" id="hiddenDetails">
-  <select id="rewTier" onchange="updRemPreview()">
-    <option value="500">500 Coins ➔ ₹1 Real Money</option>
-    <option value="1000">1000 Coins ➔ ₹3 Real Money</option>
-    <option value="1500">1500 Coins ➔ ₹5 Real Money</option>
-    <option value="2000">2000 Coins ➔ ₹7 Real Money</option>
-  </select>
-  <p id="remPreview" style="font-size:12px;color:#38bdf8;font-weight:700;margin-top:6px"></p>
-  <input type="text" name="Player_Name" id="uName" placeholder="તમારું પૂરું નામ લખો" required>
-  <input type="tel" name="User_WhatsApp" id="uPhone" placeholder="તમારો WhatsApp નંબર લખો" required>
-  <label style="display:block;text-align:left;font-size:12px;color:#fde047;margin-top:10px">📷 તમારો Payment QR Code (Scanner) ફોટો અપલોડ કરો:</label>
-  <input type="file" name="QR_Scanner_Photo" id="qrFile" accept="image/*" onchange="prevQR(this)" required>
-  <img id="qrPrev" style="display:none;width:110px;height:110px;object-fit:contain;margin:8px auto;border:1px solid #10b981;border-radius:8px">
-  <button type="submit" class="abtn" style="width:100%;margin:12px 0 6px;background:#10b981">🚀 ક્લેમ સબમિટ કરો (Submit)</button>
-</form>
+      <input type="hidden" name="_subject" value="🎁 સમયચક્ર નવો Real Money Reward Claim!">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="Claim_Details" id="hiddenDetails">
+      <select id="rewTier" onchange="updRemPreview()">
+        <option value="500">500 Coins ➔ ₹1 Real Money</option>
+        <option value="1000">1000 Coins ➔ ₹3 Real Money</option>
+        <option value="1500">1500 Coins ➔ ₹5 Real Money</option>
+        <option value="2000">2000 Coins ➔ ₹7 Real Money</option>
+      </select>
+      <p id="remPreview" style="font-size:12px;color:#38bdf8;font-weight:700;margin-top:6px"></p>
+      <input type="text" name="Player_Name" id="uName" placeholder="તમારું પૂરું નામ લખો" required>
+      <input type="tel" name="User_WhatsApp" id="uPhone" placeholder="તમારો WhatsApp નંબર લખો" required>
+      <label style="display:block;text-align:left;font-size:12px;color:#fde047;margin-top:10px">📷 તમારો Payment QR Code (Scanner) ફોટો અપલોડ કરો:</label>
+      <input type="file" name="QR_Scanner_Photo" id="qrFile" accept="image/*" onchange="prevQR(this)" required>
+      <img id="qrPrev" style="display:none;width:110px;height:110px;object-fit:contain;margin:8px auto;border:1px solid #10b981;border-radius:8px">
+      <button type="submit" class="abtn" style="width:100%;margin:12px 0 6px;background:#10b981">🚀 ક્લેમ સબમિટ કરો (Submit)</button>
+    </form>
     <button class="abtn" style="width:100%;margin:0;background:#1e293b;font-size:12px" onclick="document.getElementById('claimModal').style.display='none'">બંધ કરો</button>
   </div>
 </div>
+
 <footer>
   <a href="about.html">About Us</a> • <a href="privacy.html">Privacy Policy</a> • <a href="disclaimer.html">Disclaimer</a> • <a href="contact.html">Contact</a>
   <br><br>© 2026 સમયચક્ર (SamayChakra). All Rights Reserved.
@@ -160,7 +158,16 @@ const SIX_HRS = 6 * 60 * 60 * 1000;
 let player = localStorage.getItem('sc_player') || '';
 let coins = Number(localStorage.getItem('sc_coins') || 50);
 let state = JSON.parse(localStorage.getItem('sc_gstate') || '{"misActive":false,"misPlayed":0,"misLockUntil":0,"adCount":0,"adLockUntil":0,"cric":0,"quiz":0,"spin":0,"mem":0,"snake":0,"brick":0,"lockReset":0}');
-let loopId = null, gameTimer = null;
+let loopId = null, gameTimer = null, tapCnt = 0;
+
+function tapWallet(){
+  tapCnt++;
+  if(tapCnt >= 5){
+    tapCnt = 0;
+    const p = prompt("Admin Test પાસવર્ડ નાખો:");
+    if(p === "Vipul@2026#"){ addCoins(500); alert("✅ +500 Test Coins ઉમેરાઈ ગયા!"); }
+  }
+}
 
 const now = Date.now();
 if(state.misLockUntil && now > state.misLockUntil){ state.misActive = false; state.misPlayed = 0; state.misLockUntil = 0; }
@@ -194,7 +201,7 @@ updWallet();
 
 const games = [
   {id:'cric', cat:'sports', lim:3, icon:'🏏', bg:'linear-gradient(135deg,#065f46,#0f172a)', tag:'SPORTS • +20 Coins', title:'Super Over Cricket', desc:'1 થી 6 રન પસંદ કરો — બોલર સાથે મેચ થાય તો +20 Coins!'},
-  {id:'quiz', cat:'quiz', lim:3, icon:'🧠', bg:'linear-gradient(135deg,#581c87,#0f172a)', tag:'QUIZ • +20 / -10', title:'ગુજરાતી KBC ક્વિઝ (10 Qs)', desc:'દર વખતે ૧૦ નવા પ્રશ્નો! સાચા પર +20, ખોટા પર -10 Coins.'},
+  {id:'quiz', cat:'quiz', lim:3, icon:'🧠', bg:'linear-gradient(135deg,#581c87,#0f172a)', tag:'5 MIN • +20 / -10', title:'ગુજરાતી KBC ક્વિઝ (10 Qs)', desc:'૫ મિનિટમાં ૧૦ નવા પ્રશ્નો! સાચા પર +20, ખોટા પર -10 Coins.'},
   {id:'spin', cat:'arcade', lim:3, icon:'🎡', bg:'linear-gradient(135deg,#831843,#0f172a)', tag:'MAX 20 COINS', title:'Lucky Spin & Win', desc:'એક વખતમાં મહત્તમ 20 Coins સુધી જીતવાની તક!'},
   {id:'mem', cat:'quiz', lim:3, icon:'🧩', bg:'linear-gradient(135deg,#0f766e,#0f172a)', tag:'PUZZLE • +50 / -5', title:'Memory Card Match', desc:'સાચી જોડી બનાવો! ખોટી જોડી પર -5 Coins કપાશે.'},
   {id:'snake', cat:'arcade', lim:3, icon:'🐍', bg:'linear-gradient(135deg,#1e3a8a,#0f172a)', tag:'1 MIN • +1/Apple', title:'Neon Snake Classic', desc:'૧ મિનિટનો રાઉન્ડ! દરેક ફળ પર +1 Coin મળશે.'},
@@ -304,52 +311,63 @@ function startG(id, lim){
       if(b === 0) document.getElementById('hBtn').disabled = true;
     };
   }
-    else if(id === 'quiz'){
-    document.getElementById('stTitle').innerText = '🧠 ગુજરાતી ક્વિઝ (10 Questions • 5 Min)';
+  else if(id === 'quiz'){
+    document.getElementById('stTitle').innerText = '🧠 ગુજરાતી ક્વિઝ (10 New Qs • 5 Min)';
     const bank = [
-      {q:"ગુજરાતનું સૌથી ઊંચું પર્વત શિખર કયું છે?", o:["પાવાગઢ","ગિરનાર (ગોરખનાથ)","શેત્રુંજય","સાપુતારા"], a:1},
-      {q:"સ્ટેચ્યુ ઓફ યુનિટી કઈ નદીના કિનારે છે?", o:["સાબરમતી","તાપી","નર્મદા","મહી"], a:2},
-      {q:"ભારતે પ્રથમ ક્રિકેટ વર્લ્ડ કપ ક્યારે જીત્યો?", o:["1983","2007","2011","1975"], a:0},
-      {q:"કચ્છનું ધોળાવીરા કઈ સંસ્કૃતિનું નગર છે?", o:["મૌર્ય","સિંધુ ખીણ (હડપ્પન)","ગુપ્ત","વૈદિક"], a:1},
-      {q:"ગુજરાતની સૌથી લાંબી નદી કઈ છે?", o:["નર્મદા","સાબરમતી","મહી","ભાદર"], a:1},
-      {q:"એશિયાટિક સિંહ સમગ્ર વિશ્વમાં ફક્ત ક્યાં જોવા મળે છે?", o:["કાઝીરંગા","ગીર (ગુજરાત)","સુંદરવન","જિમ કોર્બેટ"], a:1},
-      {q:"સૂર્યમંડળનો સૌથી મોટો ગ્રહ કયો છે?", o:["મંગળ","શનિ","ગુરુ (Jupiter)","શુક્ર"], a:2},
-      {q:"ગુજરાત રાજ્યની સ્થાપના ક્યારે થઈ હતી?", o:["15 ઓગસ્ટ 1947","1 મે 1960","26 જાન્યુઆરી 1950","2 ઓક્ટોબર 1962"], a:1},
-      {q:"વિશ્વનું સૌથી મોટું ક્રિકેટ સ્ટેડિયમ ક્યાં આવેલું છે?", o:["મેલબોર્ન","લોર્ડ્સ","અમદાવાદ","કોલકાતા"], a:2},
-      {q:"ISRO નું મુખ્ય મથક કયા શહેરમાં આવેલું છે?", o:["મુંબઈ","બેંગલુરુ","ચેન્નાઈ","હૈદરાબાદ"], a:1},
-      {q:"અડાલજની વાવ કોણે બંધાવી હતી?", o:["રાણી ઉદયમતી","રાણી રૂડાબાઈ","મીનળદેવી","રાણી ભાનુમતી"], a:1},
-      {q:"કમ્પ્યુટરનું મગજ કોને કહેવામાં આવે છે?", o:["RAM","CPU","Hard Disk","Monitor"], a:1}
+      {id:1,q:"ગુજરાતનું સૌથી ઊંચું પર્વત શિખર કયું છે?",o:["પાવાગઢ","ગિરનાર (ગોરખનાથ)","શેત્રુંજય","સાપુતારા"],a:1},
+      {id:2,q:"સ્ટેચ્યુ ઓફ યુનિટી કઈ નદીના કિનારે છે?",o:["સાબરમતી","તાપી","નર્મદા","મહી"],a:2},
+      {id:3,q:"ભારતે પ્રથમ ક્રિકેટ વર્લ્ડ કપ ક્યારે જીત્યો?",o:["1983","2007","2011","1975"],a:0},
+      {id:4,q:"કચ્છનું ધોળાવીરા કઈ સંસ્કૃતિનું નગર છે?",o:["મૌર્ય","સિંધુ ખીણ (હડપ્પન)","ગુપ્ત","વૈદિક"],a:1},
+      {id:5,q:"ગુજરાતની સૌથી લાંબી નદી કઈ છે?",o:["નર્મદા","સાબરમતી","મહી","ભાદર"],a:1},
+      {id:6,q:"એશિયાટિક સિંહ સમગ્ર વિશ્વમાં ફક્ત ક્યાં જોવા મળે છે?",o:["કાઝીરંગા","ગીર (ગુજરાત)","સુંદરવન","જિમ કોર્બેટ"],a:1},
+      {id:7,q:"સૂર્યમંડળનો સૌથી મોટો ગ્રહ કયો છે?",o:["મંગળ","શનિ","ગુરુ (Jupiter)","શુક્ર"],a:2},
+      {id:8,q:"ગુજરાત રાજ્યની સ્થાપના ક્યારે થઈ હતી?",o:["15 ઓગસ્ટ 1947","1 મે 1960","26 જાન્યુઆરી 1950","2 ઓક્ટોબર 1962"],a:1},
+      {id:9,q:"વિશ્વનું સૌથી મોટું ક્રિકેટ સ્ટેડિયમ ક્યાં આવેલું છે?",o:["મેલબોર્ન","લોર્ડ્સ","અમદાવાદ","કોલકાતા"],a:2},
+      {id:10,q:"ISRO નું મુખ્ય મથક કયા શહેરમાં આવેલું છે?",o:["મુંબઈ","બેંગલુરુ","ચેન્નાઈ","હૈદરાબાદ"],a:1},
+      {id:11,q:"અડાલજની વાવ કોણે બંધાવી હતી?",o:["રાણી ઉદયમતી","રાણી રૂડાબાઈ","મીનળદેવી","રાણી ભાનુમતી"],a:1},
+      {id:12,q:"કમ્પ્યુટરનું મગજ કોને કહેવામાં આવે છે?",o:["RAM","CPU","Hard Disk","Monitor"],a:1},
+      {id:13,q:"ગુજરાતમાં 'સફેદ રણ' કયા જિલ્લામાં આવેલું છે?",o:["બનાસકાંઠા","કચ્છ","જામનગર","સુરેન્દ્રનગર"],a:1},
+      {id:14,q:"ભારતના પ્રથમ વડાપ્રધાન કોણ હતા?",o:["સરદાર પટેલ","જવાહરલાલ નેહરુ","રાજેન્દ્ર પ્રસાદ","લાલ બહાદુર શાસ્ત્રી"],a:1},
+      {id:15,q:"સોમનાથ મંદિર કયા જિલ્લામાં આવેલું છે?",o:["જૂનાગઢ","ગીર સોમનાથ","પોરબંદર","દ્વારકા"],a:1},
+      {id:16,q:"પૃથ્વી પર સૌથી વધુ કયો વાયુ રહેલો છે?",o:["ઓક્સિજન","નાઈટ્રોજન","કાર્બન ડાયોક્સાઈડ","હાઈડ્રોજન"],a:1},
+      {id:17,q:"રાણીની વાવ (પાટણ) કઈ ચલણી નોટ પર છપાયેલી છે?",o:["₹50","₹100","₹200","₹500"],a:1},
+      {id:18,q:"ભારતનું રાષ્ટ્રીય પ્રાણી કયું છે?",o:["સિંહ","વાઘ","હાથી","ચિત્તો"],a:1},
+      {id:19,q:"ગુજરાતનું સૌથી મોટું બંદર કયું છે?",o:["મુંદ્રા","કંડલા (દીનદયાળ)","પીપાવાવ","વેરાવળ"],a:1},
+      {id:20,q:"માનવ શરીરમાં કુલ કેટલા હાડકાં હોય છે?",o:["200","206","210","196"],a:1},
+      {id:21,q:"ચંદ્રયાન-૩ ચંદ્ર પર કયા વર્ષે ઉતર્યું હતું?",o:["2021","2023","2024","2022"],a:1},
+      {id:22,q:"ગુજરાતની પ્રથમ રાજધાની કઈ હતી?",o:["ગાંધીનગર","અમદાવાદ","વડોદરા","સુરત"],a:1},
+      {id:23,q:"વિશ્વ પર્યાવરણ દિવસ ક્યારે ઉજવાય છે?",o:["5 જૂન","22 એપ્રિલ","16 સપ્ટેમ્બર","10 ડિસેમ્બર"],a:0},
+      {id:24,q:"નળ સરોવર પક્ષી અભયારણ્ય કયા જિલ્લામાં આવેલું છે?",o:["ખેડા","અમદાવાદ","આણંદ","મહેસાણા"],a:1},
+      {id:25,q:"ભારતમાં સૌથી લાંબો દરિયાકિનારો કયા રાજ્યનો છે?",o:["મહારાષ્ટ્ર","ગુજરાત","તમિલનાડુ","કેરળ"],a:1},
+      {id:26,q:"સૂર્યપ્રકાશમાંથી આપણને કયું વિટામિન મળે છે?",o:["વિટામિન A","વિટામિન D","વિટામિન C","વિટામિન B"],a:1},
+      {id:27,q:"મોઢેરાનું સૂર્યમંદિર કયા જિલ્લામાં આવેલું છે?",o:["પાટણ","મહેસાણા","બનાસકાંઠા","સાબરકાંઠા"],a:1},
+      {id:28,q:"T20 વર્લ્ડ કપ 2024 કયા દેશે જીત્યો હતો?",o:["ઓસ્ટ્રેલિયા","ભારત","દક્ષિણ આફ્રિકા","ઈંગ્લેન્ડ"],a:1},
+      {id:29,q:"ગાંધીજીનો જન્મ કયા શહેરમાં થયો હતો?",o:["રાજકોટ","પોરબંદર","અમદાવાદ","ભાવનગર"],a:1},
+      {id:30,q:"વિશ્વનો સૌથી ઊંચો પર્વત કયો છે?",o:["કાંચનજંગા","માઉન્ટ એવરેસ્ટ","K2","ધવલગિરિ"],a:1}
     ];
-    const roundQs = bank.slice().sort(() => Math.random() - 0.5).slice(0, 10);
-    let qi = 0, qSec = 300; // 5 Minutes = 300 Seconds
+    let usedQs = JSON.parse(localStorage.getItem('sc_used_qs') || '[]');
+    let avail = bank.filter(q => !usedQs.includes(q.id));
+    if(avail.length < 10){ usedQs = []; localStorage.setItem('sc_used_qs', '[]'); avail = bank.slice(); }
+    const roundQs = avail.sort(() => Math.random() - 0.5).slice(0, 10);
+    let qi = 0, qSec = 300;
 
     gameTimer = setInterval(() => {
       qSec--;
       const m = Math.floor(qSec / 60), s = qSec % 60;
       const tEl = document.getElementById('qzTimer');
       if(tEl) tEl.innerText = m + ':' + (s < 10 ? '0' : '') + s;
-      if(qSec <= 0){
-        clearInterval(gameTimer);
-        bd.innerHTML = '<h3 style="color:#f87171;margin:14px 0">⏳ સમય પૂરો (5 Minutes Over)!</h3><p>તમે ' + qi + ' / 10 પ્રશ્નો પૂરા કર્યા. હાલનું બેલેન્સ: <b>' + coins + ' Coins</b></p>';
-      }
+      if(qSec <= 0){ clearInterval(gameTimer); bd.innerHTML = '<h3 style="color:#f87171;margin:14px 0">⏳ સમય પૂરો (5 Min)!</h3>'; }
     }, 1000);
 
     window.rQ = () => {
-      if(qi >= roundQs.length){
-        clearInterval(gameTimer);
-        bd.innerHTML = '<h3 style="color:#10b981;margin:14px 0">🏆 અભિનંદન! ૫ મિનિટમાં ૧૦ પ્રશ્નો પૂરા થયા!</h3><p>તમારું હાલનું બેલેન્સ: <b>' + coins + ' Coins</b></p>';
-        return;
-      }
-      const c = roundQs.at(qi);
-      const m = Math.floor(qSec / 60), s = qSec % 60;
-      bd.innerHTML = '<div style="display:flex;justify-content:space-between;background:#0f172a;padding:8px 14px;border-radius:10px;margin-bottom:10px;font-size:13px;font-weight:800">' +
-        '<span style="color:#38bdf8">પ્રશ્ન ' + (qi+1) + ' / 10</span>' +
-        '<span style="color:#fde047">⏱️ બાકી સમય: <span id="qzTimer">' + m + ':' + (s < 10 ? '0' : '') + s + '</span></span>' +
-        '</div><h3 style="margin-bottom:12px">' + c.q + '</h3>' +
-        c.o.map((opt, idx) => '<button class="qopt" onclick="aQ(' + idx + ',' + c.a + ')">' + (idx+1) + '. ' + opt + '</button>').join('');
+      if(qi >= roundQs.length){ clearInterval(gameTimer); bd.innerHTML = '<h3 style="color:#10b981;margin:14px 0">🏆 ૧૦ નવા પ્રશ્નો પૂરા! બેલેન્સ: ' + coins + ' Coins</h3>'; return; }
+      const c = roundQs.at(qi), m = Math.floor(qSec / 60), s = qSec % 60;
+      bd.innerHTML = '<div style="display:flex;justify-content:space-between;background:#0f172a;padding:8px 14px;border-radius:10px;margin-bottom:10px;font-size:13px;font-weight:800"><span style="color:#38bdf8">પ્રશ્ન ' + (qi+1) + ' / 10</span><span style="color:#fde047">⏱️ <span id="qzTimer">' + m + ':' + (s < 10 ? '0' : '') + s + '</span></span></div><h3 style="margin-bottom:12px">' + c.q + '</h3>' +
+        c.o.map((opt, idx) => '<button class="qopt" onclick="aQ(' + idx + ',' + c.a + ',' + c.id + ')">' + (idx+1) + '. ' + opt + '</button>').join('');
     };
-    window.aQ = (s, a) => {
+    window.aQ = (s, a, qid) => {
       if(qSec <= 0) return;
+      if(!usedQs.includes(qid)){ usedQs.push(qid); localStorage.setItem('sc_used_qs', JSON.stringify(usedQs)); }
       if(s === a){ addCoins(20); alert('🎉 સાચો જવાબ! +20 Coins!'); }
       else { addCoins(-10); alert('❌ ખોટો જવાબ! -10 Coins કપાયા!'); }
       qi++; rQ();
@@ -362,8 +380,7 @@ function startG(id, lim){
     let dg = 0, spun = false;
     window.spRun = () => {
       if(spun) return; spun = true; document.getElementById('spBtn').disabled = true;
-      const rw = new Array(5, 10, 15, 20);
-      const w = rw.at(Math.floor(Math.random()*rw.length));
+      const rw = new Array(5, 10, 15, 20), w = rw.at(Math.floor(Math.random()*rw.length));
       dg += 1440 + Math.floor(Math.random()*360);
       document.getElementById('whl').style.transform = 'rotate(' + dg + 'deg)';
       setTimeout(() => { addCoins(w); document.getElementById('spM').innerText = '🎊 તમે +' + w + ' Coins જીત્યા!'; }, 2050);
@@ -443,36 +460,30 @@ function startG(id, lim){
 
 function prevQR(inp){
   if(inp.files && inp.files.item(0)){
-    const file = inp.files.item(0);
     const reader = new FileReader();
     reader.onload = e => {
       const img = new Image();
       img.onload = () => {
         const cv = document.createElement('canvas');
         const scale = Math.min(1, 350 / img.width);
-        cv.width = img.width * scale;
-        cv.height = img.height * scale;
+        cv.width = img.width * scale; cv.height = img.height * scale;
         cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
         document.getElementById('qrPrev').src = cv.toDataURL('image/jpeg', 0.75);
         document.getElementById('qrPrev').style.display = 'block';
         cv.toBlob(blob => {
           const smallFile = new File([blob], 'qr-code.jpg', { type: 'image/jpeg' });
-          const dt = new DataTransfer();
-          dt.items.add(smallFile);
-          inp.files = dt.files; // Replace huge file with tiny 30KB JPG!
+          const dt = new DataTransfer(); dt.items.add(smallFile); inp.files = dt.files;
         }, 'image/jpeg', 0.75);
       };
       img.src = e.target.result;
     };
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(inp.files.item(0));
   }
 }
 function updRemPreview(){
-  const cost = Number(document.getElementById('rewTier').value);
-  const rem = coins - cost;
-  const el = document.getElementById('remPreview');
-  if(rem < 0){ el.innerText = '⚠️ આ વિકલ્પ માટે હજુ ' + Math.abs(rem) + ' Coins ખૂટે છે!'; el.style.color = '#f87171'; }
-  else { el.innerText = '✅ ક્લેમ કર્યા પછી વોલેટમાં બાકી રહેશે: ' + rem + ' Coins'; el.style.color = '#38bdf8'; }
+  const cost = Number(document.getElementById('rewTier').value), rem = coins - cost, el = document.getElementById('remPreview');
+  if(rem < 0){ el.innerText = '⚠️ હજુ ' + Math.abs(rem) + ' Coins ખૂટે છે!'; el.style.color = '#f87171'; }
+  else { el.innerText = '✅ ક્લેમ કર્યા પછી બાકી રહેશે: ' + rem + ' Coins'; el.style.color = '#38bdf8'; }
 }
 function openClaim(){
   if(coins < 500){ alert('Real Money Claim કરવા માટે ઓછામાં ઓછા 500 Coins (₹1) જરૂરી છે! તમારી પાસે ' + coins + ' Coins છે.'); return; }
@@ -488,13 +499,9 @@ function handleFormSubmit(){
   const label = document.getElementById('rewTier').selectedOptions.item(0).text;
   if(coins < cost){ alert('તમારા વોલેટમાં પૂરતા Coins નથી!'); return false; }
   if(!nm || !ph || !document.getElementById('qrFile').files.length){ alert('બધી વિગતો અને QR Code ફોટો ભરો!'); return false; }
-
   addCoins(-cost);
   document.getElementById('hiddenDetails').value = label + ' | કપાયેલા Coins: -' + cost + ' | બાકી બેલેન્સ: ' + coins;
-  setTimeout(() => {
-    document.getElementById('claimModal').style.display = 'none';
-    alert('✅ તમારો ક્લેમ સફળતાપૂર્વક સમયચક્ર ટીમને મોકલાઈ ગયો છે! ટૂંક સમયમાં તમારા QR પર પેમેન્ટ થઈ જશે.');
-  }, 400);
+  setTimeout(() => { document.getElementById('claimModal').style.display = 'none'; alert('✅ તમારો ક્લેમ સફળતાપૂર્વક મોકલાઈ ગયો છે!'); }, 400);
   return true;
 }
 </script>
