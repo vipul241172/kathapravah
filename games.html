@@ -529,39 +529,39 @@ async function submitWeb3Claim(e){
   const ph = document.getElementById('uPhone').value.trim();
   const cost = Number(document.getElementById('rewTier').value);
   const label = document.getElementById('rewTier').selectedOptions.item(0).text;
-  const key = document.getElementById('w3Key').value.trim();
+  const qrFile = document.getElementById('qrFile').files.item(0);
 
   if(coins < cost) return alert('તમારા વોલેટમાં પૂરતા Coins નથી!');
-  if(!nm || !ph || !compressedQR) return alert('બધી વિગતો અને QR Code ફોટો ભરો!');
+  if(!nm || !ph || !qrFile) return alert('બધી વિગતો અને QR Code ફોટો ભરો!');
 
   const btn = document.getElementById('subClBtn');
   btn.disabled = true; btn.innerText = '⏳ મોકલાઈ રહ્યું છે...';
 
+  const BOT_TOKEN = "તમારો_BOT_TOKEN_અહીં_લખો";
+  const CHAT_ID = "તમારો_CHAT_ID_અહીં_લખો";
+  const caption = "🎁 સમયચક્ર Real Money Reward Claim!\n\n👤 પ્લેયર: " + nm + "\n📱 WhatsApp: " + ph + "\n💰 ક્લેમ: " + label + "\n🪙 કપાયેલા Coins: -" + cost + "\n💳 બાકી બેલેન્સ: " + (coins - cost) + " Coins";
+
   try {
-    const res = await fetch('https://web3forms.com', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        access_key: key,
-        subject: '🎁 સમયચક્ર Real Money Reward Claim - ' + nm,
-        Player_Name: nm,
-        User_WhatsApp: ph,
-        Reward_Claimed: label,
-        Coins_Deducted: '-' + cost,
-        Remaining_Balance: (coins - cost) + ' Coins',
-        QR_Code_Base64: compressedQR
-      })
+    const fd = new FormData();
+    fd.append("chat_id", CHAT_ID);
+    fd.append("photo", qrFile);
+    fd.append("caption", caption);
+
+    const res = await fetch("https://telegram.org" + BOT_TOKEN + "/sendPhoto", {
+      method: "POST",
+      body: fd
     });
     const data = await res.json();
-    if(data.success){
+
+    if(data.ok){
       addCoins(-cost);
       document.getElementById('claimModal').style.display = 'none';
-      alert('✅ અભિનંદન! તમારો ક્લેમ સફળતાપૂર્વક સબમિટ થઈ ગયો છે. વોલેટમાંથી ' + cost + ' Coins બાદ થઈ ગયા છે!');
+      alert('✅ અભિનંદન! તમારો ક્લેમ અને QR Code સફળતાપૂર્વક મોકલાઈ ગયા છે. વોલેટમાંથી ' + cost + ' Coins બાદ થઈ ગયા છે!');
     } else {
-      alert('❌ એરર: ' + (data.message || 'ફરી પ્રયત્ન કરો'));
+      alert('❌ Telegram Error: ' + (data.description || 'ફરી પ્રયત્ન કરો'));
     }
   } catch(err){
-    alert('❌ ઈન્ટરનેટ કનેક્શન ચેક કરીને ફરી પ્રયત્ન કરો.');
+    alert('❌ નેટવર્ક એરર! ફરી પ્રયત્ન કરો.');
   }
   btn.disabled = false; btn.innerText = '🚀 ક્લેમ સબમિટ કરો (Submit)';
   return false;
