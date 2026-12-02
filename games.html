@@ -462,18 +462,20 @@ function openClaim(){
   document.getElementById('rewTier').value = "500"; updRemPreview();
   document.getElementById('claimModal').style.display = 'flex';
 }
-function sendClaim(){
+function handleFormSubmit(){
   const nm = document.getElementById('uName').value.trim(), ph = document.getElementById('uPhone').value.trim();
   const cost = Number(document.getElementById('rewTier').value);
   const label = document.getElementById('rewTier').selectedOptions.item(0).text;
-  if(coins < cost) return alert('તમારા વોલેટમાં પૂરતા Coins નથી!');
-  if(!nm || !ph) return alert('નામ અને WhatsApp નંબર લખો!');
-  if(!document.getElementById('qrFile').files.length) return alert('કૃપા કરીને તમારો Payment QR Code ફોટો પસંદ કરો!');
+  if(coins < cost){ alert('તમારા વોલેટમાં પૂરતા Coins નથી!'); return false; }
+  if(!nm || !ph || !document.getElementById('qrFile').files.length){ alert('બધી વિગતો અને QR Code ફોટો ભરો!'); return false; }
+
   addCoins(-cost);
-  const msg = '🎁 સમયચક્ર Real Money Claim!\nપ્લેયર: ' + nm + '\nWhatsApp: ' + ph + '\nક્લેમ: ' + label + '\nકપાયેલા Coins: -' + cost + '\nબાકી બેલેન્સ: ' + coins + ' Coins\n(મેં મારો QR Code ફોટો અહીં અટેચ કર્યો છે)';
-  window.open('https://api.whatsapp.' + 'com/send?text=' + encodeURIComponent(msg));
-  document.getElementById('claimModal').style.display = 'none';
-  alert('✅ તમારો ક્લેમ સબમિટ થઈ ગયો! ' + cost + ' Coins વોલેટમાંથી બાદ થઈ ગયા છે અને બાકી બેલેન્સ ' + coins + ' Coins છે.');
+  document.getElementById('hiddenDetails').value = label + ' | કપાયેલા Coins: -' + cost + ' | બાકી બેલેન્સ: ' + coins;
+  setTimeout(() => {
+    document.getElementById('claimModal').style.display = 'none';
+    alert('✅ તમારો ક્લેમ સફળતાપૂર્વક સમયચક્ર ટીમને મોકલાઈ ગયો છે! ટૂંક સમયમાં તમારા QR પર પેમેન્ટ થઈ જશે.');
+  }, 400);
+  return true;
 }
 </script>
 </body>
